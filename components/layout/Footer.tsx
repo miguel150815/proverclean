@@ -1,0 +1,62 @@
+import Image from 'next/image';
+
+export default function Footer() {
+  return (
+    <footer id="footer">
+      <div className="container">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <div className="nav-logo">
+              <Image src="/images/LOGO.png" alt="ProverClean" width={120} height={40} style={{ height: 40, width: 'auto' }} />
+            </div>
+            <p>
+              Empresa líder en limpieza y desinfección profesional en Caracas,
+              Venezuela. Respaldada por certificaciones internacionales y más de
+              una década de experiencia.
+            </p>
+            <div className="footer-socials">
+              <a className="social-btn" href="https://wa.me/584144976027" target="_blank" rel="noreferrer" title="WhatsApp">💬</a>
+              <a className="social-btn" href="mailto:ventas@proverclean.com" title="Email">📧</a>
+              <a className="social-btn" href="tel:+584244490854" title="Teléfono">📞</a>
+            </div>
+          </div>
+
+          <div className="footer-col">
+            <h4>Servicios</h4>
+            <ul>
+              <li><a href="#servicios">→ Sanitizing Service</a></li>
+              <li><a href="#servicios">→ Cleaners Profesionales</a></li>
+              <li><a href="#servicios">→ Insumos ProverClean</a></li>
+              <li><a href="#servicios">→ Duct Sanitize</a></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Empresa</h4>
+            <ul>
+              <li><a href="#nosotros">→ Nosotros</a></li>
+              <li><a href="#certificaciones">→ Certificaciones</a></li>
+              <li><a href="#why-us">→ ¿Por qué elegirnos?</a></li>
+              <li><a href="#contacto">→ Contacto</a></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Contacto</h4>
+            <ul>
+              <li><a href="tel:+584244490854">📞 0424-449-0854</a></li>
+              <li><a href="tel:+582418687711">📞 0241-868-7711</a></li>
+              <li><a href="mailto:ventas@proverclean.com">📧 ventas@proverclean.com</a></li>
+              <li><a href="#">📍 Caracas, Venezuela</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© 2026 ProverClean. Todos los derechos reservados.</span>
+          <span>Diseñado para Caracas, Venezuela 🇻🇪</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

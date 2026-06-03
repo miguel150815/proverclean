@@ -1,66 +1,80 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useEffect, useState } from 'react';
+import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
+import HeroSection from '@/components/home/HeroSection';
+import StatsSection from '@/components/home/StatsSection';
+import ServicesSection from '@/components/home/ServicesSection';
+import AboutSection from '@/components/home/AboutSection';
+import GallerySection from '@/components/home/GallerySection';
+import CertificationsSection from '@/components/home/CertificationsSection';
+import WhyUsSection from '@/components/home/WhyUsSection';
+import ContactSection from '@/components/home/ContactSection';
+import AuthModal from '@/components/auth/AuthModal';
 
 export default function Home() {
+  const [authOpen, setAuthOpen] = useState(false);
+
+  // Reveal on scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      },
+      { threshold: 0.1 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Scroll progress bar
+    function updateProgress() {
+      const bar = document.getElementById('scroll-progress');
+      if (!bar) return;
+      const scrolled = window.scrollY;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = `${(scrolled / total) * 100}%`;
+    }
+    window.addEventListener('scroll', updateProgress);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', updateProgress);
+    };
+  }, []);
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('auth') === '1') setAuthOpen(true);
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      {/* Scroll progress */}
+      <div id="scroll-progress" />
+
+      {/* WhatsApp float */}
+      <a id="whatsapp-float" href="https://wa.me/584144976027" target="_blank" rel="noreferrer" title="Escríbenos por WhatsApp">
+        <span style={{ fontSize: '1.6rem' }}>☎</span>
+      </a>
+
+      <Navbar onOpenLogin={() => setAuthOpen(true)} />
+
+      <main>
+        <HeroSection onSolicitar={() => setAuthOpen(true)} />
+        <StatsSection />
+        <ServicesSection onSolicitar={() => setAuthOpen(true)} />
+        <AboutSection />
+        <GallerySection />
+        <CertificationsSection />
+        <WhyUsSection />
+        <ContactSection />
       </main>
-    </div>
+
+      <Footer />
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+    </>
   );
 }
