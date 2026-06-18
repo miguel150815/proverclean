@@ -46,7 +46,9 @@ export default function Home() {
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
-    if (sp.get('auth') === '1') setAuthOpen(true);
+    if (sp.get('auth') === '1') {
+      setTimeout(() => setAuthOpen(true), 0);
+    }
   }, []);
 
   return (

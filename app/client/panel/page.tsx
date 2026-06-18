@@ -83,15 +83,23 @@ export default function ClientPanelPage() {
   useEffect(() => {
     if (!me) return;
     let cancelled = false;
-    setLoadingServices(true);
+    const timer = setTimeout(() => {
+      if (!cancelled) setLoadingServices(true);
+    }, 0);
     fetch('/api/services')
       .then((r) => r.json())
       .then((d) => {
         if (!cancelled && d?.success) setServices(d.services ?? []);
       })
       .catch(() => {/* silent */})
-      .finally(() => { if (!cancelled) setLoadingServices(false); });
-    return () => { cancelled = true; };
+      .finally(() => {
+        clearTimeout(timer);
+        if (!cancelled) setLoadingServices(false);
+      });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [me]);
 
   // ── Load my requests ──────────────────────────────────────────────────────
@@ -112,8 +120,12 @@ export default function ClientPanelPage() {
 
   useEffect(() => {
     if (!me?.id) return;
-    loadRequests();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const timer = setTimeout(() => {
+      loadRequests();
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [me?.id]);
 
   // ── Logout ────────────────────────────────────────────────────────────────

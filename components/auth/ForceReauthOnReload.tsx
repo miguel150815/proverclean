@@ -11,7 +11,6 @@ function isReloadNavigation(): boolean {
 
     // Fallback (deprecated but still available in some browsers)
     // 1 == TYPE_RELOAD
-    // eslint-disable-next-line deprecation/deprecation
     const legacy = (performance as unknown as { navigation?: { type?: number } }).navigation?.type;
     return legacy === 1;
   } catch {
