@@ -75,3 +75,61 @@ export const STATUS_COLORS: Record<RequestStatus, string> = {
   completed: '#6CB33F',
   cancelled: '#ef4444',
 };
+
+// ─── Financial Module Types ───────────────────────────────────────────────────
+
+export interface ExchangeRate {
+  id: number;
+  rate_usd_bs: number;
+  updated_at: string;
+  updated_by?: number | null;
+  /** Joined field from users table */
+  admin_name?: string | null;
+}
+
+export interface InvoiceItem {
+  name: string;
+  qty: number;
+  unit_price_usd: number;
+  total_usd: number;
+}
+
+export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'cancelled';
+
+export interface Invoice {
+  id: number;
+  invoice_number: string;
+  request_id?: number | null;
+  client_id?: number | null;
+  client_name: string;
+  client_email: string;
+  client_phone?: string | null;
+  client_address?: string | null;
+  items: InvoiceItem[];
+  subtotal_usd: number;
+  tax_rate: number;
+  tax_amount_usd: number;
+  total_usd: number;
+  exchange_rate: number;
+  total_bs: number;
+  status: InvoiceStatus;
+  notes?: string | null;
+  issued_at: string;
+  created_at: string;
+  updated_at: string;
+  created_by?: number | null;
+}
+
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  draft: 'Borrador',
+  issued: 'Emitida',
+  paid: 'Pagada',
+  cancelled: 'Cancelada',
+};
+
+export const INVOICE_STATUS_COLORS: Record<InvoiceStatus, string> = {
+  draft: '#94a3b8',
+  issued: '#3b82f6',
+  paid: '#6CB33F',
+  cancelled: '#ef4444',
+};

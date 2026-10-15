@@ -67,6 +67,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/dashboard', icon: 'dashboard', label: 'Dashboard' },
     { href: '/admin/servicios', icon: 'cleaning_services', label: 'Servicios' },
     { href: '/admin/solicitudes', icon: 'assignment', label: 'Solicitudes', badge: pendingCount },
+    { href: '/admin/finanzas', icon: 'receipt_long', label: 'Finanzas' },
     { href: '/admin/admins', icon: 'admin_panel_settings', label: 'Admins' },
   ];
 

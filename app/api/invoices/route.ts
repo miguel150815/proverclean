@@ -1,0 +1,190 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createServiceClient } from '@/lib/supabase-server';
+import type { InvoiceItem, InvoiceStatus } from '@/lib/types';
+
+function getSession(request: NextRequest) {
+  const cookie = request.cookies.get('pc_session')?.value;
+  if (!cookie) return null;
+  try {
+    return JSON.parse(Buffer.from(cookie, 'base64').toString());
+  } catch {
+    return null;
+  }
+}
+
+const VALID_STATUSES: InvoiceStatus[] = ['draft', 'issued', 'paid', 'cancelled'];
+
+// ─── GET: Listar facturas o una por ID ────────────────────────────────────────
+export async function GET(request: NextRequest) {
+  const session = getSession(request);
+  if (!session) {
+    return NextResponse.json({ success: false, error: 'No autenticado.' }, { status: 401 });
+  }
+
+  const supabase = createServiceClient();
+  const { searchParams } = request.nextUrl;
+  const id = searchParams.get('id');
+
+  // Single invoice
+  if (id) {
+    const { data, error } = await supabase
+      .from('invoices')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error || !data) {
+      return NextResponse.json({ success: false, error: 'Factura no encontrada.' }, { status: 404 });
+    }
+    if (session.role !== 'admin' && data.client_id !== session.id) {
+      return NextResponse.json({ success: false, error: 'Acceso denegado.' }, { status: 403 });
+    }
+    return NextResponse.json({ success: true, invoice: data });
+  }
+
+  // List (admin sees all, client sees own)
+  let query = supabase
+    .from('invoices')
+    .select('*')
+    .order('issued_at', { ascending: false });
+
+  if (session.role !== 'admin') {
+    query = query.eq('client_id', session.id);
+  }
+
+  // Optional filters (admin only)
+  if (session.role === 'admin') {
+    const status = searchParams.get('status') as InvoiceStatus | null;
+    const from   = searchParams.get('from');
+    const to     = searchParams.get('to');
+    const client = searchParams.get('client');
+
+    if (status && VALID_STATUSES.includes(status)) query = query.eq('status', status);
+    if (from) query = query.gte('issued_at', from);
+    if (to)   query = query.lte('issued_at', to + 'T23:59:59Z');
+    if (client) query = query.ilike('client_name', `%${client}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    return NextResponse.json({ success: false, error: 'Error al obtener facturas.' }, { status: 500 });
+  }
+  return NextResponse.json({ success: true, invoices: data ?? [] });
+}
+
+// ─── POST: Crear nueva factura ────────────────────────────────────────────────
+export async function POST(request: NextRequest) {
+  const session = getSession(request);
+  if (session?.role !== 'admin') {
+    return NextResponse.json({ success: false, error: 'Solo el administrador puede crear facturas.' }, { status: 403 });
+  }
+
+  const supabase = createServiceClient();
+  const body = await request.json();
+
+  const {
+    request_id, client_id, client_name, client_email,
+    client_phone, client_address, items, tax_rate, notes, status,
+  } = body as {
+    request_id?: number;
+    client_id?: number;
+    client_name: string;
+    client_email: string;
+    client_phone?: string;
+    client_address?: string;
+    items: InvoiceItem[];
+    tax_rate?: number;
+    notes?: string;
+    status?: InvoiceStatus;
+  };
+
+  if (!client_name || !client_email || !items?.length) {
+    return NextResponse.json({ success: false, error: 'Faltan campos requeridos.' }, { status: 400 });
+  }
+
+  // Fetch current exchange rate
+  const { data: rateRow, error: rateErr } = await supabase
+    .from('exchange_rates')
+    .select('rate_usd_bs')
+    .order('updated_at', { ascending: false })
+    .limit(1)
+    .single();
+
+  if (rateErr || !rateRow) {
+    return NextResponse.json({ success: false, error: 'No hay tasa de cambio configurada.' }, { status: 500 });
+  }
+
+  const effectiveTaxRate = tax_rate ?? 0.16;
+
+  // Calculate totals
+  const subtotal_usd  = items.reduce((s, i) => s + (i.total_usd ?? i.unit_price_usd * i.qty), 0);
+  const tax_amount_usd = parseFloat((subtotal_usd * effectiveTaxRate).toFixed(2));
+  const total_usd      = parseFloat((subtotal_usd + tax_amount_usd).toFixed(2));
+  const exchange_rate  = rateRow.rate_usd_bs;
+  const total_bs       = parseFloat((total_usd * exchange_rate).toFixed(2));
+
+  const { data, error } = await supabase
+    .from('invoices')
+    .insert({
+      invoice_number: '', // will be replaced by trigger
+      request_id: request_id ?? null,
+      client_id: client_id ?? null,
+      client_name,
+      client_email,
+      client_phone: client_phone ?? null,
+      client_address: client_address ?? null,
+      items,
+      subtotal_usd,
+      tax_rate: effectiveTaxRate,
+      tax_amount_usd,
+      total_usd,
+      exchange_rate,
+      total_bs,
+      status: status ?? 'issued',
+      notes: notes ?? null,
+      created_by: session.id,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Invoice creation error:', error);
+    return NextResponse.json({ success: false, error: 'Error al crear la factura.' }, { status: 500 });
+  }
+
+  return NextResponse.json({ success: true, message: 'Factura creada correctamente.', invoice: data }, { status: 201 });
+}
+
+// ─── PUT: Actualizar estado de factura (admin) ────────────────────────────────
+export async function PUT(request: NextRequest) {
+  const session = getSession(request);
+  if (session?.role !== 'admin') {
+    return NextResponse.json({ success: false, error: 'Solo el administrador puede actualizar facturas.' }, { status: 403 });
+  }
+
+  const supabase = createServiceClient();
+  const id = request.nextUrl.searchParams.get('id');
+  if (!id) {
+    return NextResponse.json({ success: false, error: 'ID requerido.' }, { status: 400 });
+  }
+
+  const body = await request.json();
+  const { status, notes } = body;
+
+  if (status && !VALID_STATUSES.includes(status)) {
+    return NextResponse.json({ success: false, error: 'Estado no válido.' }, { status: 400 });
+  }
+
+  const { data, error } = await supabase
+    .from('invoices')
+    .update({ status, notes })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    return NextResponse.json({ success: false, error: 'Error al actualizar la factura.' }, { status: 500 });
+  }
+
+  return NextResponse.json({ success: true, invoice: data });
+}

@@ -931,3 +931,185 @@ tbody tr:hover td { background: rgba(255,255,255,0.02); }
   .admin-body { padding: 20px 16px; }
   .form-grid { grid-template-columns: 1fr; }
 }
+
+/* ══════════════ Financial Module ══════════════ */
+
+/* Exchange Rate Card */
+.er-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-bottom: 8px;
+}
+.er-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.er-icon {
+  width: 52px; height: 52px; border-radius: var(--radius);
+  background: linear-gradient(135deg, #b45309, #f59e0b);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.er-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; }
+.er-sub   { font-size: 0.8rem; color: var(--text-sub); margin-top: 2px; }
+.er-rate-display { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.er-rate-label { font-size: 0.9rem; color: var(--text-sub); }
+.er-rate-value {
+  font-family: var(--font-display); font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, #f59e0b, var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.er-meta   { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+.er-form   { margin-top: 16px; }
+.er-preview { font-size: 0.8rem; color: var(--text-sub); margin-top: 6px; display: block; }
+.er-skeleton {
+  height: 48px; border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--bg-input) 25%, rgba(255,255,255,0.04) 50%, var(--bg-input) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  margin-bottom: 8px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.er-alert {
+  padding: 10px 14px; border-radius: var(--radius);
+  font-size: 0.84rem; font-weight: 500; margin-top: 12px;
+}
+.er-alert.ok  { background: rgba(108,179,63,0.12); color: var(--green); border: 1px solid rgba(108,179,63,0.2); }
+.er-alert.err { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+
+/* Invoice Form */
+.inv-form { max-width: 860px; }
+.inv-rate-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25);
+  border-radius: var(--radius); padding: 10px 14px;
+  font-size: 0.84rem; color: #f59e0b; margin-bottom: 20px;
+}
+.inv-rate-date { color: var(--text-muted); font-size: 0.78rem; margin-left: 4px; }
+.inv-section-title {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.inv-items-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.inv-item-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px;
+}
+.inv-totals {
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px; margin-top: 16px;
+}
+.inv-totals-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.88rem; padding: 5px 0; color: var(--text-sub);
+}
+.inv-totals-row.total { font-weight: 700; color: var(--text-main); border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; }
+.inv-totals-row.bs    { font-weight: 700; color: var(--green); font-size: 1rem; }
+
+/* Invoice Filters */
+.inv-filters {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+
+/* Invoice Detail (print view) */
+.inv-detail { max-width: 860px; margin: 0 auto; }
+.inv-detail-toolbar {
+  display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.inv-doc {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 48px;
+}
+.inv-doc-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 32px; flex-wrap: wrap; gap: 20px;
+}
+.inv-doc-brand { display: flex; align-items: center; gap: 14px; }
+.inv-logo { height: 44px; }
+.inv-company-name {
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--text-main);
+}
+.inv-company-name span { color: var(--green); }
+.inv-company-sub { font-size: 0.8rem; color: var(--text-sub); margin-top: 2px; }
+.inv-doc-meta { text-align: right; }
+.inv-number {
+  font-family: var(--font-display); font-size: 1.3rem; font-weight: 800;
+  color: var(--blue-light); margin-bottom: 8px;
+}
+.inv-meta-row {
+  display: flex; gap: 12px; justify-content: flex-end;
+  font-size: 0.82rem; color: var(--text-sub); margin-bottom: 4px;
+}
+.inv-divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+.inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
+.inv-party-label {
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+.inv-party-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+.inv-party-info { font-size: 0.82rem; color: var(--text-sub); line-height: 1.6; }
+.inv-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.inv-table thead th {
+  padding: 10px 14px; background: var(--bg-input); font-size: 0.72rem;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--text-sub); font-weight: 600;
+}
+.inv-table tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+.inv-table tbody tr:last-child td { border-bottom: none; }
+.inv-summary { max-width: 340px; margin-left: auto; }
+.inv-summary-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.88rem; padding: 6px 0; color: var(--text-sub);
+}
+.inv-summary-row.total-usd {
+  font-weight: 700; color: var(--text-main); font-size: 1rem;
+  border-top: 2px solid var(--border); padding-top: 12px; margin-top: 6px;
+}
+.inv-summary-row.total-bs {
+  font-weight: 800; color: var(--green); font-size: 1.1rem;
+  border-top: 1px solid rgba(108,179,63,0.2); padding-top: 10px;
+}
+.inv-rate-note {
+  font-size: 0.75rem; color: var(--text-muted); padding: 8px 0 4px;
+  border-top: 1px dashed var(--border);
+}
+.inv-notes { margin-top: 28px; padding: 16px; background: var(--bg-input); border-radius: var(--radius); }
+.inv-notes-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; }
+.inv-footer {
+  margin-top: 40px; text-align: center; font-size: 0.78rem;
+  color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 20px;
+}
+
+/* Monthly Bar Chart */
+.monthly-chart {
+  display: flex; align-items: flex-end; gap: 16px;
+  height: 140px; padding-top: 20px;
+}
+.chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.chart-bar-value { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; }
+.chart-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.chart-bar {
+  width: 100%; border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--blue-light), var(--green));
+  transition: height 0.4s ease;
+  min-height: 4px;
+}
+.chart-bar-label { font-size: 0.75rem; color: var(--text-sub); font-weight: 600; text-transform: capitalize; }
+.chart-bar-count  { font-size: 0.68rem; color: var(--text-muted); }
+
+/* Print Styles */
+@media print {
+  .no-print { display: none !important; }
+  #sidebar, #admin-main > .admin-topbar { display: none !important; }
+  #admin-main { margin-left: 0 !important; }
+  .admin-body { padding: 0 !important; }
+  .inv-doc {
+    border: none; padding: 0;
+    background: #fff; color: #000;
+  }
+  .inv-company-name, .inv-number { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+  .inv-party-name, .inv-summary-row { color: #000 !important; }
+  .inv-summary-row.total-bs { color: #2e7d32 !important; }
+  .inv-rate-note, .inv-meta-row, .inv-party-info, .chart-bar-label { color: #555 !important; }
+}
+
