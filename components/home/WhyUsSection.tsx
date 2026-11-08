@@ -1,6 +1,6 @@
 export default function WhyUsSection() {
   const cards = [
-    { icon: '⚡', title: 'Respuesta Rápida', desc: 'Contamos con disponibilidad inmediata en toda Caracas. Coordinamos tu servicio en menos de 24 horas.' },
+    { icon: '⚡', title: 'Respuesta Rápida', desc: 'Contamos con disponibilidad inmediata en Valencia y Caracas. Coordinamos tu servicio en menos de 24 horas.' },
     { icon: '🛡️', title: 'Garantía Total', desc: 'Si no quedas satisfecho, regresamos sin costo adicional. Tu tranquilidad es nuestra prioridad.' },
     { icon: '🌱', title: 'Eco-Responsable', desc: 'Productos biodegradables y procesos que cuidan el medio ambiente sin sacrificar efectividad.' },
     { icon: '📊', title: 'Reportes Detallados', desc: 'Recibirás informe completo de cada servicio realizado con protocolos aplicados y áreas tratadas.' },

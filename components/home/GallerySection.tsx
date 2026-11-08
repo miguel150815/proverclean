@@ -11,7 +11,7 @@ export default function GallerySection() {
       <div className="gallery-header reveal">
         <div className="section-label" style={{ justifyContent: 'center' }}>Nuestros Resultados</div>
         <h2>Galería de <span className="gradient-text">Trabajos Impecables</span></h2>
-        <p>Un vistazo a nuestros servicios en oficinas, hogares y espacios comerciales en Caracas.</p>
+        <p>Un vistazo a nuestros servicios en oficinas, hogares y espacios comerciales en Valencia y Caracas.</p>
       </div>
 
       <div className="gallery-slider">

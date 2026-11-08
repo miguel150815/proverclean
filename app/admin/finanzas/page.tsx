@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Invoice } from '@/lib/types';
+import type { Invoice, ServiceRequest } from '@/lib/types';
 import { INVOICE_STATUS_LABELS, INVOICE_STATUS_COLORS } from '@/lib/types';
 import InvoiceForm from '@/components/admin/InvoiceForm';
 import InvoiceDetail from '@/components/admin/InvoiceDetail';
@@ -15,11 +15,21 @@ export default function FinanzasPage() {
   const [selected, setSelected] = useState<Invoice | null>(null);
   const [loading,  setLoading]  = useState(true);
 
-  // Filters
+  // Solicitud Confirmada desde la que se está generando una factura
+  const [prefillReq, setPrefillReq] = useState<ServiceRequest | null>(null);
+
+  // Todas las facturas (sin filtros) para saber qué solicitudes ya están facturadas
+  const [invoicedRequestIds, setInvoicedRequestIds] = useState<Set<number>>(new Set());
+  const [confirmedRequests, setConfirmedRequests] = useState<ServiceRequest[]>([]);
+
+  // Filters (historial de facturas)
   const [filterStatus, setFilterStatus] = useState('');
   const [filterFrom,   setFilterFrom]   = useState('');
   const [filterTo,     setFilterTo]     = useState('');
   const [filterClient, setFilterClient] = useState('');
+
+  // Buscador de servicios confirmados pendientes de facturación
+  const [pendingSearch, setPendingSearch] = useState('');
 
   async function fetchInvoices() {
     setLoading(true);
@@ -38,7 +48,44 @@ export default function FinanzasPage() {
     }
   }
 
-  useEffect(() => { fetchInvoices(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Todas las facturas sin filtros → mapear qué solicitudes ya tienen factura activa
+  async function fetchInvoiceLinks() {
+    try {
+      const res = await fetch('/api/invoices');
+      const data = await res.json();
+      if (data.success) {
+        setInvoicedRequestIds(new Set(
+          (data.invoices as Invoice[])
+            .filter((i) => i.status !== 'cancelled' && i.request_id)
+            .map((i) => i.request_id as number)
+        ));
+      }
+    } catch {/* silent */}
+  }
+
+  // Solicitudes de servicio: solo se muestran en Finanzas las Confirmadas
+  async function fetchRequests() {
+    try {
+      const res = await fetch('/api/requests');
+      const data = await res.json();
+      if (data.success) setConfirmedRequests(data.requests ?? []);
+    } catch {/* silent */}
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchInvoices();
+      fetchInvoiceLinks();
+      fetchRequests();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function refetchAll() {
+    fetchInvoices();
+    fetchInvoiceLinks();
+    fetchRequests();
+  }
 
   async function openDetail(id: number) {
     const res  = await fetch(`/api/invoices?id=${id}`);
@@ -50,22 +97,82 @@ export default function FinanzasPage() {
   }
 
   function handleInvoiceCreated(id: number) {
-    fetchInvoices();
+    setPrefillReq(null);
+    refetchAll();
     openDetail(id);
+  }
+
+  async function handleDeleteInvoice(id: number) {
+    const inv = invoices.find((i) => i.id === id);
+    const ok = confirm(
+      buildDeleteConfirmMsg(inv?.request_id)
+    );
+    if (!ok) return;
+    try {
+      const res = await fetch(`/api/invoices?id=${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message ?? 'Factura eliminada.');
+        setSelected(null);
+        setView('list');
+        refetchAll();
+      } else {
+        alert(data.error ?? 'Error al eliminar la factura.');
+      }
+    } catch {
+      alert('Error de conexión al eliminar la factura.');
+    }
+  }
+
+  function buildDeleteConfirmMsg(requestId?: number | null) {
+    return `¿Eliminar esta factura definitivamente?${
+      requestId ? `\n\nLa solicitud #${requestId} asociada volverá a estado "Confirmado" si estaba Completada, para poder facturarla de nuevo.` : ''
+    }`;
+  }
+
+  // Solicitudes Confirmadas sin factura generada aún
+  const pendingInvoicing = confirmedRequests.filter(
+    (r) => r.status === 'confirmed' && !invoicedRequestIds.has(r.id)
+  );
+
+  const pendingFiltered = pendingInvoicing.filter((r) => {
+    const q = pendingSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      r.service_name?.toLowerCase().includes(q) ||
+      (r.description ?? '').toLowerCase().includes(q) ||
+      r.client_name.toLowerCase().includes(q) ||
+      (r.client_email ?? '').toLowerCase().includes(q) ||
+      (r.address ?? '').toLowerCase().includes(q)
+    );
+  });
+
+  function openPrefilledInvoice(req: ServiceRequest) {
+    setPrefillReq(req);
+    setView('new');
   }
 
   const totalUsd = invoices.reduce((s, i) => s + i.total_usd, 0);
   const totalBs  = invoices.reduce((s, i) => s + i.total_bs, 0);
 
   if (view === 'new') {
+    const r = prefillReq;
     return (
       <div>
-        <button className="btn btn-outline" style={{ marginBottom: 20 }} onClick={() => setView('list')}>
+        <button className="btn btn-outline" style={{ marginBottom: 20 }} onClick={() => { setPrefillReq(null); setView('list'); }}>
           ← Volver al listado
         </button>
         <InvoiceForm
+          defaultRequestId={r?.id}
+          defaultClientId={r?.client_id ?? null}
+          defaultClientName={r?.client_name ?? ''}
+          defaultClientEmail={r?.client_email ?? ''}
+          defaultClientPhone={r?.client_phone ?? ''}
+          defaultClientAddress={[r?.address, r?.municipality].filter(Boolean).join(', ')}
+          defaultServiceName={r?.service_name ?? ''}
+          defaultServiceDescription={r?.description ?? null}
           onCreated={handleInvoiceCreated}
-          onCancel={() => setView('list')}
+          onCancel={() => { setPrefillReq(null); setView('list'); }}
         />
       </div>
     );
@@ -76,6 +183,7 @@ export default function FinanzasPage() {
       <InvoiceDetail
         invoice={selected}
         onClose={() => { setSelected(null); setView('list'); }}
+        onDelete={() => handleDeleteInvoice(selected.id)}
       />
     );
   }
@@ -85,10 +193,85 @@ export default function FinanzasPage() {
       {/* Exchange Rate Panel */}
       <ExchangeRatePanel />
 
-      {/* Header */}
+      {/* ── Servicios Confirmados pendientes de facturación ── */}
+      <div className="table-card" style={{ marginTop: 24 }}>
+        <div className="table-card-header">
+          <div>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem' }}>Servicios Confirmados — Por Facturar</h2>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-sub)', marginTop: 2 }}>
+              Haz clic en la descripción de un servicio para generar su factura con los datos pre-cargados.
+            </p>
+          </div>
+          <input
+            type="text"
+            className="table-search"
+            placeholder="🔍 Buscar servicio, cliente, dirección..."
+            value={pendingSearch}
+            onChange={(e) => setPendingSearch(e.target.value)}
+            style={{ minWidth: 260 }}
+          />
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio (clic para facturar)</th>
+                <th>Cliente</th>
+                <th>Fecha Pref.</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pendingFiltered.length === 0 ? (
+                <tr>
+                  <td colSpan={4} style={{ textAlign: 'center', padding: 24, color: 'var(--text-sub)' }}>
+                    {confirmedRequests.length === 0
+                      ? 'No hay servicios confirmados.'
+                      : 'No hay servicios confirmados pendientes de facturación.'}
+                  </td>
+                </tr>
+              ) : (
+                pendingFiltered.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <button
+                        onClick={() => openPrefilledInvoice(r)}
+                        style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}
+                        title="Generar factura para este servicio"
+                      >
+                        <div style={{ fontWeight: 600, color: 'var(--blue-light)' }}>
+                          {r.service_name || 'Sin especificar'}
+                        </div>
+                        {(r.description || r.address) && (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-sub)', maxWidth: 360, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {r.description || r.address}
+                          </div>
+                        )}
+                      </button>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{r.client_name}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)' }}>{r.client_email}</div>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 500 }}>{new Date(r.preferred_date).toLocaleDateString('es-VE')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)' }}>{r.preferred_time || 'Sin hora'}</div>
+                    </td>
+                    <td>
+                      <span className="status-badge" style={{ background: '#3b82f622', color: '#3b82f6' }}>Confirmado</span>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Header historial */}
       <div className="table-card-header" style={{ marginTop: 28, padding: '20px 0' }}>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem' }}>Historial de Facturas</h2>
-        <button className="btn btn-primary" onClick={() => setView('new')}>
+        <button className="btn btn-primary" onClick={() => { setPrefillReq(null); setView('new'); }}>
           <span className="material-icons" style={{ fontSize: '1rem' }}>add</span>
           Nueva Factura
         </button>
@@ -220,6 +403,13 @@ export default function FinanzasPage() {
                             onClick={() => openDetail(inv.id)}
                           >
                             <span className="material-icons" style={{ fontSize: '1rem' }}>visibility</span>
+                          </button>
+                          <button
+                            className="btn-icon del"
+                            title="Eliminar factura"
+                            onClick={() => handleDeleteInvoice(inv.id)}
+                          >
+                            <span className="material-icons" style={{ fontSize: '1rem' }}>delete</span>
                           </button>
                         </div>
                       </td>

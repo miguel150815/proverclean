@@ -27,7 +27,7 @@ export default function AboutSection() {
             <div className="about-img-frame">
               <Image
                 src="/images/equipo.jpg"
-                alt="Equipo ProverClean Caracas"
+                alt="Equipo y servicio ProverClean en Valencia y Caracas"
                 width={600}
                 height={420}
                 style={{ width: '100%', height: 420, objectFit: 'cover' }}

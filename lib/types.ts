@@ -34,7 +34,7 @@ export type RequestStatus =
 
 export interface ServiceRequest {
   id: number;
-  client_id?: string | null;
+  client_id?: number | null;
   client_name: string;
   client_email: string;
   client_phone: string;

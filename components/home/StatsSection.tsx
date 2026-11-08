@@ -33,7 +33,7 @@ export default function StatsSection() {
 
   const stats = [
     { icon: '🦠', target: 1000000, suffix: '', label: 'Bacterias eliminadas por m²' },
-    { icon: '🏢', target: 500, suffix: '+', label: 'Empresas atendidas en Venezuela' },
+    { icon: '🏢', target: 70, suffix: '+', label: 'Empresas atendidas en Venezuela' },
     { icon: '✅', target: 4, suffix: '', label: 'Certificaciones internacionales' },
     { icon: '⭐', target: 10, suffix: '+', label: 'Años de experiencia' },
   ];

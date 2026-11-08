@@ -1,11 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import type { Invoice } from '@/lib/types';
 import { INVOICE_STATUS_LABELS, INVOICE_STATUS_COLORS } from '@/lib/types';
+import { downloadInvoicePdf } from '@/lib/invoice-pdf';
 
 interface Props {
   invoice: Invoice;
   onClose?: () => void;
+  onDelete?: () => void | Promise<void>;
 }
 
 function fmt(n: number, locale: string, currency?: string) {
@@ -16,9 +19,29 @@ function fmt(n: number, locale: string, currency?: string) {
   });
 }
 
-export default function InvoiceDetail({ invoice, onClose }: Props) {
+export default function InvoiceDetail({ invoice, onClose, onDelete }: Props) {
+  const [downloading, setDownloading] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
+
   function handlePrint() {
     window.print();
+  }
+
+  async function handleDownloadPdf() {
+    setDownloading(true);
+    setPdfError(false);
+    try {
+      await downloadInvoicePdf(invoice);
+    } catch {
+      setPdfError(true);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!onDelete) return;
+    await onDelete();
   }
 
   const statusColor = INVOICE_STATUS_COLORS[invoice.status];
@@ -27,16 +50,32 @@ export default function InvoiceDetail({ invoice, onClose }: Props) {
     <div className="inv-detail" id="invoice-printable">
       {/* Toolbar – hidden when printing */}
       <div className="inv-detail-toolbar no-print">
-        <button className="btn btn-primary" onClick={handlePrint}>
-          <span className="material-icons" style={{ fontSize: '1rem' }}>print</span>
-          Imprimir / PDF
+        <button className="btn btn-primary" onClick={handleDownloadPdf} disabled={downloading}>
+          <span className="material-icons" style={{ fontSize: '1rem' }}>download</span>
+          {downloading ? 'Generando PDF…' : 'Descargar PDF'}
         </button>
+        <button className="btn btn-outline" onClick={handlePrint}>
+          <span className="material-icons" style={{ fontSize: '1rem' }}>print</span>
+          Imprimir
+        </button>
+        {onDelete && (
+          <button className="btn btn-outline" style={{ color: '#ef4444', borderColor: '#ef444455' }} onClick={handleDelete}>
+            <span className="material-icons" style={{ fontSize: '1rem' }}>delete</span>
+            Eliminar factura
+          </button>
+        )}
         {onClose && (
           <button className="btn btn-outline" onClick={onClose}>
             Cerrar
           </button>
         )}
       </div>
+
+      {pdfError && (
+        <div className="alert show alert-error" style={{ marginBottom: 12 }}>
+          No se pudo generar el PDF. Inténtalo de nuevo.
+        </div>
+      )}
 
       {/* Invoice Document */}
       <div className="inv-doc">

@@ -102,6 +102,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Faltan campos requeridos.' }, { status: 400 });
   }
 
+  // Si la factura viene de una solicitud de servicio, resolver el client_id
+  // de la cuenta registrada y evitar duplicados para esa solicitud.
+  let resolvedClientId: number | null = client_id ?? null;
+  if (request_id) {
+    const { data: linkedReq, error: reqErr } = await supabase
+      .from('service_requests')
+      .select('id, client_id')
+      .eq('id', request_id)
+      .single();
+
+    if (reqErr || !linkedReq) {
+      return NextResponse.json({ success: false, error: 'La solicitud asociada no existe.' }, { status: 400 });
+    }
+
+    const { data: existing } = await supabase
+      .from('invoices')
+      .select('id, invoice_number, status')
+      .eq('request_id', request_id)
+      .neq('status', 'cancelled')
+      .maybeSingle();
+
+    if (existing) {
+      return NextResponse.json({
+        success: false,
+        error: `La solicitud #${request_id} ya tiene la factura ${existing.invoice_number}. Elimínala antes de generar una nueva.`,
+      }, { status: 409 });
+    }
+
+    if (!resolvedClientId) resolvedClientId = linkedReq.client_id ?? null;
+  }
+
+
   // Fetch current exchange rate
   const { data: rateRow, error: rateErr } = await supabase
     .from('exchange_rates')
@@ -128,7 +160,7 @@ export async function POST(request: NextRequest) {
     .insert({
       invoice_number: '', // will be replaced by trigger
       request_id: request_id ?? null,
-      client_id: client_id ?? null,
+      client_id: resolvedClientId,
       client_name,
       client_email,
       client_phone: client_phone ?? null,
@@ -187,4 +219,65 @@ export async function PUT(request: NextRequest) {
   }
 
   return NextResponse.json({ success: true, invoice: data });
+}
+
+// ─── DELETE: Eliminar factura (admin) ─────────────────────────────────────────
+export async function DELETE(request: NextRequest) {
+  const session = getSession(request);
+  if (session?.role !== 'admin') {
+    return NextResponse.json({ success: false, error: 'Solo el administrador puede eliminar facturas.' }, { status: 403 });
+  }
+
+  const supabase = createServiceClient();
+  const id = request.nextUrl.searchParams.get('id');
+  if (!id) {
+    return NextResponse.json({ success: false, error: 'ID requerido.' }, { status: 400 });
+  }
+
+  const { data: invoice, error: fetchErr } = await supabase
+    .from('invoices')
+    .select('id, invoice_number, request_id')
+    .eq('id', id)
+    .single();
+
+  if (fetchErr || !invoice) {
+    return NextResponse.json({ success: false, error: 'Factura no encontrada.' }, { status: 404 });
+  }
+
+  const { error: delErr } = await supabase
+    .from('invoices')
+    .delete()
+    .eq('id', id);
+
+  if (delErr) {
+    return NextResponse.json({ success: false, error: 'Error al eliminar la factura.' }, { status: 500 });
+  }
+
+  // Revertir el estado de la solicitud asociada si es necesario:
+  // al eliminarse la factura, un servicio "Completado" vuelve a "Confirmado"
+  // para que vuelva a aparecer como pendiente de facturación.
+  let reverted = false;
+  if (invoice.request_id) {
+    const { data: linkedReq } = await supabase
+      .from('service_requests')
+      .select('id, status')
+      .eq('id', invoice.request_id)
+      .single();
+
+    if (linkedReq?.status === 'completed') {
+      const { error: updErr } = await supabase
+        .from('service_requests')
+        .update({ status: 'confirmed' })
+        .eq('id', invoice.request_id);
+      reverted = !updErr;
+    }
+  }
+
+  return NextResponse.json({
+    success: true,
+    message: reverted
+      ? `Factura ${invoice.invoice_number} eliminada. La solicitud #${invoice.request_id} volvió a estado "Confirmado".`
+      : `Factura ${invoice.invoice_number} eliminada correctamente.`,
+    reverted,
+  });
 }

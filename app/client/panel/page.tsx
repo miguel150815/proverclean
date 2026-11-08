@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Service, ServiceRequest, User } from '@/lib/types';
+import type { Service, ServiceRequest, Invoice, User } from '@/lib/types';
 import { STATUS_LABELS, STATUS_COLORS } from '@/lib/types';
+import InvoiceDownloadButton from '@/components/client/InvoiceDownloadButton';
 
 const ICON_MAP: Record<string, string> = {
   sanitizer: '🧴',
@@ -25,6 +26,9 @@ export default function ClientPanelPage() {
   // My requests
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
+
+  // Mis facturas (para el botón "Descargar Factura" en el detalle del servicio)
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
 
   // Error / alerts
   const [error, setError] = useState('');
@@ -91,7 +95,7 @@ export default function ClientPanelPage() {
       .then((d) => {
         if (!cancelled && d?.success) setServices(d.services ?? []);
       })
-      .catch(() => {/* silent */})
+      .catch(() => {/* silent */ })
       .finally(() => {
         clearTimeout(timer);
         if (!cancelled) setLoadingServices(false);
@@ -118,10 +122,23 @@ export default function ClientPanelPage() {
     }
   };
 
+  // ── Load my invoices ─────────────────────────────────────────────────────
+  const loadInvoices = async () => {
+    try {
+      const res = await fetch('/api/invoices', { cache: 'no-store' });
+      const data = await res.json();
+      // El endpoint devuelve únicamente las facturas del cliente autenticado.
+      if (data?.success) setInvoices(data.invoices ?? []);
+    } catch {
+      // las facturas son opcionales para el panel, no bloquean la vista
+    }
+  };
+
   useEffect(() => {
     if (!me?.id) return;
     const timer = setTimeout(() => {
       loadRequests();
+      loadInvoices();
     }, 0);
     return () => {
       clearTimeout(timer);
@@ -134,6 +151,19 @@ export default function ClientPanelPage() {
     router.replace('/');
     router.refresh();
   }
+
+  // Factura por solicitud → botón "Descargar Factura" en cada servicio.
+  // Solo cuentan las facturas ya emitidas/pagadas; borradores o canceladas
+  // hacen que el servicio muestre "Factura en proceso".
+  const invoiceByRequest = useMemo(() => {
+    const map = new Map<number, Invoice>();
+    for (const inv of invoices) {
+      if (inv.request_id && (inv.status === 'issued' || inv.status === 'paid')) {
+        map.set(inv.request_id, inv);
+      }
+    }
+    return map;
+  }, [invoices]);
 
   // ── Open modal ────────────────────────────────────────────────────────────
   function openModal(svc?: Service) {
@@ -320,6 +350,7 @@ export default function ClientPanelPage() {
               <div style={{ display: 'grid', gap: 12 }}>
                 {requests.map((r) => {
                   const status = r.status as keyof typeof STATUS_LABELS;
+                  const linkedInvoice = invoiceByRequest.get(r.id);
                   return (
                     <div key={r.id} className="service-card" style={{ padding: '14px 16px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -357,6 +388,43 @@ export default function ClientPanelPage() {
                           <strong>Nota del admin:</strong> {r.admin_notes}
                         </div>
                       )}
+                      {/* Estado de la factura para el cliente:
+                          · Sin factura (o borrador) → "Factura en proceso"
+                          · Factura emitida por el admin → botón de descarga PDF */}
+                      {linkedInvoice ? (
+                        <div style={{ marginTop: 10, padding: '10px 12px', background: 'var(--bg-card)', borderRadius: 8 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            <span className="material-icons" style={{ fontSize: '1.1rem', color: 'var(--primary)' }}>receipt_long</span>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+                              Factura {linkedInvoice.invoice_number}
+                            </span>
+                            <span style={{ fontSize: '0.85rem', color: 'var(--text-sub)' }}>
+                              Total: ${linkedInvoice.total_usd.toLocaleString('en-US', { minimumFractionDigits: 2 })} ·{' '}
+                              Bs. {linkedInvoice.total_bs.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
+                          <InvoiceDownloadButton invoice={linkedInvoice} />
+                        </div>
+                      ) : (r.status === 'confirmed' || r.status === 'in_progress' || r.status === 'completed') ? (
+                        <div style={{ marginTop: 10 }}>
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '4px 12px',
+                            borderRadius: 999,
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            background: 'rgba(251,191,36,0.12)',
+                            color: '#fbbf24',
+                            border: '1px solid rgba(251,191,36,0.35)',
+                            whiteSpace: 'nowrap',
+                          }}>
+                            <span className="material-icons" style={{ fontSize: '0.95rem' }}>hourglass_top</span>
+                            Factura en proceso
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   );
                 })}
@@ -456,7 +524,7 @@ export default function ClientPanelPage() {
               {/* Municipality */}
               <div className="form-group">
                 <label className="form-label" htmlFor="cf-municipality">Municipio / Zona</label>
-                <input id="cf-municipality" className="form-control" type="text" placeholder="Chacao, Baruta, Libertador…" />
+                <input id="cf-municipality" className="form-control" type="text" placeholder="Ingrese Direccion…" />
               </div>
 
               {/* Description */}

@@ -14,7 +14,7 @@ export default function ContactSection() {
     fetch('/api/services')
       .then((r) => r.json())
       .then((d) => { if (d?.success) setServices(d.services ?? []); })
-      .catch(() => {/* silent */});
+      .catch(() => {/* silent */ });
   }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -81,7 +81,7 @@ export default function ContactSection() {
     { icon: '💬', label: 'WhatsApp', value: '+58 414-497-6027' },
     { icon: '📧', label: 'Correo', value: 'ventas@proverclean.com' },
     { icon: '🕐', label: 'Horario de Atención', value: 'Lunes a Viernes: 8:00 AM – 6:00 PM' },
-    { icon: '📍', label: 'Ubicación', value: 'Caracas, Distrito Capital, Venezuela' },
+    { icon: '📍', label: 'Ubicación', value: 'Oficinas en Caracas y Valencia, Venezuela' },
   ];
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -97,7 +97,7 @@ export default function ContactSection() {
 
         <div className="contact-grid">
           <div className="contact-info reveal">
-            <h3>Estamos en Caracas</h3>
+            <h3>Estamos en Caracas y Valencia</h3>
             <p>Nuestro equipo está listo para atenderte y brindarte la solución de limpieza que necesitas.</p>
             {contacts.map((c) => (
               <div key={c.label} className="contact-item">
@@ -147,7 +147,7 @@ export default function ContactSection() {
                   </div>
                   <div className="form-group">
                     <label className="form-label" htmlFor="c-municipality">Municipio</label>
-                    <input id="c-municipality" className="form-control" type="text" placeholder="Chacao, Baruta…" />
+                    <input id="c-municipality" className="form-control" type="text" placeholder="ingresa…" />
                   </div>
                 </div>
                 <div className="form-group">

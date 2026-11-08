@@ -96,7 +96,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
           <div className="hero-content">
             <div className="hero-badge">
               <span className="dot" />
-              Caracas, Venezuela · Más de 10 años de experiencia
+              Caracas y Valencia, Venezuela · Más de 10 años de experiencia
             </div>
             <h1 className="hero-title">
               Espacios <span>Impecables</span>,<br />Ambientes Seguros
@@ -138,7 +138,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
               <div className="hero-floater-label">Certificado</div>
             </div>
             <div className="hero-img-frame">
-              <Image src="/images/impecable.jpg" alt="ProverClean equipo profesional en Caracas" width={600} height={450} style={{ width: '100%', height: '100%', objectFit: 'cover' }} priority />
+              <Image src="/images/impecable.jpg" alt="ProverClean equipo profesional en Carabobo, Distrito Capital" width={600} height={450} style={{ width: '100%', height: '100%', objectFit: 'cover' }} priority />
               <div className="hero-img-badge">
                 <div className="icon-wrap">🛡️</div>
                 <div>

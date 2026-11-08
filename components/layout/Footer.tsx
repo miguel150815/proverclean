@@ -10,7 +10,7 @@ export default function Footer() {
               <Image src="/images/LOGO.png" alt="ProverClean" width={120} height={40} style={{ height: 40, width: 'auto' }} />
             </div>
             <p>
-              Empresa líder en limpieza y desinfección profesional en Caracas,
+              Empresa líder en limpieza y desinfección profesional en todo el estado Carabobo y Distrito Capital,
               Venezuela. Respaldada por certificaciones internacionales y más de
               una década de experiencia.
             </p>
@@ -47,14 +47,14 @@ export default function Footer() {
               <li><a href="tel:+584244490854">📞 0424-449-0854</a></li>
               <li><a href="tel:+582418687711">📞 0241-868-7711</a></li>
               <li><a href="mailto:ventas@proverclean.com">📧 ventas@proverclean.com</a></li>
-              <li><a href="#">📍 Caracas, Venezuela</a></li>
+              <li><a href="#">📍 Carabobo, Distrito capital, Venezuela</a></li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>© 2026 ProverClean. Todos los derechos reservados.</span>
-          <span>Diseñado para Caracas, Venezuela 🇻🇪</span>
+          <span>Diseñado para Carabobo, Distrito Capital, Venezuela 🇻🇪</span>
         </div>
       </div>
     </footer>

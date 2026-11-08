@@ -47,7 +47,10 @@ export function useExchangeRate(): UseExchangeRateReturn {
     }
   }, []);
 
-  useEffect(() => { fetchRate(); }, [fetchRate]);
+  useEffect(() => {
+    const timer = setTimeout(fetchRate, 0);
+    return () => clearTimeout(timer);
+  }, [fetchRate]);
 
   const toBs = useCallback(
     (usd: number) => {
