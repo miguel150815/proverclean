@@ -14,7 +14,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
-    // Don't gate the login route behind itself.
+    // Only check auth when leaving the login page (the layout of /admin persists
+    // during navigation, so this runs once and not on each route change).
     if (pathname === '/admin/login') {
       return;
     }
@@ -47,7 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       }
     })();
 
-    // Get pending count
+    // Get pending count — only once per session (already parallel with the auth check)
     fetch('/api/requests')
       .then((r) => r.json())
       .then((d) => {
@@ -55,8 +56,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           const pending = (d.requests as Array<{ status: string }>).filter((r) => r.status === 'pending').length;
           setPendingCount(pending);
         }
-      });
-  }, [router, pathname]);
+      })
+      .catch(() => {/* silent */});
+  }, [pathname?.startsWith('/admin/login') ? 'login' : 'app']); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleLogout() {
     await fetch('/api/auth?action=logout', { method: 'POST' });
@@ -94,7 +96,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside id="sidebar" className={sidebarOpen ? 'open' : ''}>
         <div className="sidebar-header">
           <div className="sidebar-logo">
-            <Image src="/images/LOGO.png" alt="ProverClean" width={100} height={36} style={{ height: 36, width: 'auto' }} />
+            <span style={{ position: 'relative', display: 'inline-block', width: 100, height: 36 }}>
+              <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="100px" style={{ objectFit: 'contain' }} />
+            </span>
             <span className="sidebar-logo-text">Prover<span>Clean</span></span>
           </div>
         </div>

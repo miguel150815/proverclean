@@ -7,7 +7,9 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <div className="nav-logo">
-              <Image src="/images/LOGO.png" alt="ProverClean" width={120} height={40} style={{ height: 40, width: 'auto' }} />
+              <span style={{ position: 'relative', display: 'inline-block', width: 120, height: 40 }}>
+                <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="120px" style={{ objectFit: 'contain' }} />
+              </span>
             </div>
             <p>
               Empresa líder en limpieza y desinfección profesional en todo el estado Carabobo y Distrito Capital,

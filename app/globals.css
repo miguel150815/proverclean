@@ -70,7 +70,7 @@ body {
   transition: background 0.3s, color 0.3s;
 }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { text-decoration: none; color: inherit; }
 button { cursor: pointer; font-family: inherit; }
 ul, ol { list-style: none; }
@@ -392,6 +392,7 @@ select.form-control { appearance: none; cursor: pointer; }
 
 .hero-image-side { position: relative; }
 .hero-img-frame {
+  position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -491,6 +492,7 @@ select.form-control { appearance: none; cursor: pointer; }
 .service-card:hover { transform: translateY(-6px); border-color: var(--border-hover); box-shadow: var(--shadow-md); }
 .service-card:hover::before { opacity: 1; }
 .service-card-img { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius); margin-bottom: 20px; }
+.service-card-img-wrap { position: relative; width: 100%; height: 160px; border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
 .service-icon {
   width: 56px; height: 56px;
   border-radius: var(--radius);
@@ -528,7 +530,7 @@ select.form-control { appearance: none; cursor: pointer; }
   gap: 60px;
   align-items: center;
 }
-.about-img-frame { border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); }
+.about-img-frame { position: relative; height: 420px; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); }
 .about-img-frame img { width: 100%; height: 420px; object-fit: cover; }
 .about-cert-badge {
   background: rgba(13,22,53,0.9);
@@ -564,7 +566,7 @@ select.form-control { appearance: none; cursor: pointer; }
   width: max-content;
 }
 .gallery-track:hover { animation-play-state: paused; }
-.gallery-item { flex-shrink: 0; width: 280px; height: 200px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.gallery-item { flex-shrink: 0; position: relative; width: 280px; height: 200px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
 .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
 .gallery-item:hover img { transform: scale(1.06); }
 @keyframes gallery-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }

@@ -74,6 +74,7 @@ export default function FinanzasPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      // Los tres en paralelo: el tiempo de carga es el del más lento, no la suma
       fetchInvoices();
       fetchInvoiceLinks();
       fetchRequests();

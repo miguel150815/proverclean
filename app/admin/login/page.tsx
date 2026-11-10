@@ -53,7 +53,9 @@ export default function AdminLoginPage() {
     }}>
       <div className="modal-card" style={{ opacity: 1, visibility: 'visible', transform: 'none', position: 'relative' }}>
         <div className="modal-logo">
-          <Image src="/images/LOGO.png" alt="ProverClean" width={120} height={48} style={{ height: 48, width: 'auto', margin: '0 auto' }} />
+          <span style={{ position: 'relative', display: 'inline-block', width: 120, height: 48 }}>
+            <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="120px" style={{ objectFit: 'contain' }} />
+          </span>
         </div>
         <h2 style={{ textAlign: 'center', marginBottom: '24px', fontSize: '1.4rem' }}>Admin Access</h2>
         

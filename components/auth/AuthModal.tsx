@@ -90,8 +90,10 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
     <div className={`modal-overlay ${open ? 'open' : ''}`} id="authModal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal-card">
         <button className="modal-close" id="modalClose" onClick={onClose}>✕</button>
-        <div className="modal-logo">
-          <Image src="/images/LOGO.png" alt="ProverClean" width={120} height={48} style={{ height: 48, width: 'auto', margin: '0 auto' }} />
+        <div className="modal-logo" style={{ display: 'flex', justifyContent: 'center' }}>
+          <span style={{ position: 'relative', display: 'inline-block', width: 120, height: 48 }}>
+            <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="120px" style={{ objectFit: 'contain' }} />
+          </span>
         </div>
         <div className="auth-tabs">
           <div className={`auth-tab ${tab === 'login' ? 'active' : ''}`} onClick={() => setTab('login')}>Iniciar Sesión</div>

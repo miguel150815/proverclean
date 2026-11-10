@@ -21,9 +21,9 @@ export default function GallerySection() {
               <Image
                 src={`/images/${n}.jpg`}
                 alt={`Limpieza profesional ${n}`}
-                width={280}
-                height={200}
-                style={{ width: 280, height: 200, objectFit: 'cover' }}
+                fill
+                sizes="280px"
+                style={{ objectFit: 'cover' }}
                 loading="lazy"
               />
             </div>

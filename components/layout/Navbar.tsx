@@ -65,7 +65,15 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
         <div className="container">
           <div className="nav-inner">
             <a href="#hero" className="nav-logo">
-              <Image src="/images/LOGO.png" alt="ProverClean" width={120} height={38} style={{ height: 38, width: 'auto', objectFit: 'contain' }} />
+              <span style={{ position: 'relative', display: 'inline-block', width: 110, height: 38 }}>
+                <Image
+                  src="/images/LOGO.png"
+                  alt="ProverClean"
+                  fill
+                  sizes="110px"
+                  style={{ objectFit: 'contain' }}
+                />
+              </span>
             </a>
             <ul className="nav-links">
               {links.map((l) => (

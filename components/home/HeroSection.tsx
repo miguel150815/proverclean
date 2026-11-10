@@ -138,7 +138,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
               <div className="hero-floater-label">Certificado</div>
             </div>
             <div className="hero-img-frame">
-              <Image src="/images/impecable.jpg" alt="ProverClean equipo profesional en Carabobo, Distrito Capital" width={600} height={450} style={{ width: '100%', height: '100%', objectFit: 'cover' }} priority />
+              <Image src="/images/impecable.jpg" alt="ProverClean equipo profesional en Carabobo, Distrito Capital" fill sizes="(max-width: 960px) 100vw, 45vw" style={{ objectFit: 'cover' }} priority />
               <div className="hero-img-badge">
                 <div className="icon-wrap">🛡️</div>
                 <div>

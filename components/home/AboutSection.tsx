@@ -28,9 +28,9 @@ export default function AboutSection() {
               <Image
                 src="/images/equipo.jpg"
                 alt="Equipo y servicio ProverClean en Valencia y Caracas"
-                width={600}
-                height={420}
-                style={{ width: '100%', height: 420, objectFit: 'cover' }}
+                fill
+                sizes="(max-width: 960px) 100vw, 50vw"
+                style={{ objectFit: 'cover' }}
               />
             </div>
             <div className="about-cert-badge">

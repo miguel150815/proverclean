@@ -73,14 +73,16 @@ export default function ServicesSection({ onSolicitar }: ServicesSectionProps) {
               : services.map((svc) => (
                 <div key={svc.id} className="service-card reveal">
                   {svc.image_url ? (
-                    <Image
-                      src={svc.image_url}
-                      alt={svc.name}
-                      width={400}
-                      height={160}
-                      className="service-card-img"
-                      style={{ width: '100%', height: 160, objectFit: 'cover' }}
-                    />
+                    <div className="service-card-img-wrap">
+                      <Image
+                        src={svc.image_url}
+                        alt={svc.name}
+                        fill
+                        sizes="(max-width: 960px) 100vw, 25vw"
+                        style={{ objectFit: 'cover' }}
+                        loading="lazy"
+                      />
+                    </div>
                   ) : (
                     <div className="service-icon">
                       {ICON_MAP[svc.icon ?? ''] ?? '🧹'}
