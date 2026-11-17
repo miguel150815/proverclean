@@ -3,11 +3,20 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import {
+  sanitizePhoneInput,
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 interface AuthModalProps {
   open: boolean;
   onClose: () => void;
 }
+
+type RegErrors = Partial<Record<'name' | 'email' | 'phone' | 'password', string>>;
 
 export default function AuthModal({ open, onClose }: AuthModalProps) {
   const router = useRouter();
@@ -17,6 +26,48 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showRegPass, setShowRegPass] = useState(false);
+
+  // ── Registro (campos controlados para validar en vivo) ─────────────────────
+  const [reg, setReg] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+  });
+  const [regErrors, setRegErrors] = useState<RegErrors>({});
+
+  function setRegField(field: keyof typeof reg, value: string) {
+    setReg((prev) => ({ ...prev, [field]: value }));
+  }
+
+  /** Valida un campo del registro y guarda/limpia su mensaje de error. */
+  function validateRegField(field: keyof RegErrors, value: string) {
+    let check;
+    switch (field) {
+      case 'name':
+        check = validateName(value, { required: true });
+        break;
+      case 'email':
+        check = validateEmail(value, { required: true });
+        break;
+      case 'phone':
+        check = validateVenezuelanPhone(value);
+        break;
+      case 'password':
+        check = validatePassword(value);
+        break;
+      default:
+        check = { valid: true };
+    }
+    setRegErrors((prev) => {
+      const next = { ...prev };
+      if (check.valid) delete next[field];
+      else next[field] = check.error;
+      return next;
+    });
+    return check.valid;
+  }
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -57,19 +108,32 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
     e.preventDefault();
     setLoading(true);
     setRegAlert('');
-    const form = e.currentTarget;
-    const firstName = (form.querySelector('#regName') as HTMLInputElement).value;
-    const lastName = (form.querySelector('#regLastname') as HTMLInputElement).value;
-    const name = `${firstName} ${lastName}`.trim();
-    const email = (form.querySelector('#regEmail') as HTMLInputElement).value;
-    const phone = (form.querySelector('#regPhone') as HTMLInputElement).value;
-    const password = (form.querySelector('#regPass') as HTMLInputElement).value;
+    setRegErrors({});
+
+    const name = `${reg.firstName} ${reg.lastName}`.trim();
+
+    // Validación en el cliente antes de enviar
+    const nameOk = validateRegField('name', name);
+    const emailOk = validateRegField('email', reg.email);
+    const phoneOk = validateRegField('phone', reg.phone);
+    const passOk = validateRegField('password', reg.password);
+
+    if (!nameOk || !emailOk || !phoneOk || !passOk) {
+      setRegAlert('Revisa los campos marcados antes de crear la cuenta.');
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch('/api/auth?action=register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone, password }),
+        body: JSON.stringify({
+          name,
+          email: reg.email.trim(),
+          phone: reg.phone.trim(),
+          password: reg.password,
+        }),
       });
       const data = await res.json();
       if (data.success) {
@@ -135,27 +199,76 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">Nombre</label>
-              <input id="regName" className="form-control" type="text" placeholder="Juan" required />
+              <input
+                id="regName"
+                className={`form-control ${regErrors.name ? 'is-invalid' : ''}`}
+                type="text"
+                placeholder="Juan"
+                value={reg.firstName}
+                onChange={(e) => setRegField('firstName', e.target.value)}
+                onBlur={() => validateRegField('name', `${reg.firstName} ${reg.lastName}`.trim())}
+                required
+              />
             </div>
             <div className="form-group">
               <label className="form-label">Apellido</label>
-              <input id="regLastname" className="form-control" type="text" placeholder="García" />
+              <input
+                id="regLastname"
+                className="form-control"
+                type="text"
+                placeholder="García"
+                value={reg.lastName}
+                onChange={(e) => setRegField('lastName', e.target.value)}
+              />
             </div>
           </div>
+          {regErrors.name && <span className="field-error">{regErrors.name}</span>}
           <div className="form-group">
             <label className="form-label">Correo electrónico</label>
-            <input id="regEmail" className="form-control" type="email" placeholder="tu@correo.com" required />
+            <input
+              id="regEmail"
+              className={`form-control ${regErrors.email ? 'is-invalid' : ''}`}
+              type="email"
+              placeholder="tu@correo.com"
+              value={reg.email}
+              onChange={(e) => setRegField('email', e.target.value)}
+              onBlur={() => validateRegField('email', reg.email)}
+              required
+            />
+            {regErrors.email && <span className="field-error">{regErrors.email}</span>}
           </div>
           <div className="form-group">
             <label className="form-label">Teléfono</label>
-            <input id="regPhone" className="form-control" type="tel" placeholder="0412-000-0000" />
+            <input
+              id="regPhone"
+              className={`form-control ${regErrors.phone ? 'is-invalid' : ''}`}
+              type="tel"
+              inputMode="numeric"
+              placeholder="0412-123-4567"
+              value={reg.phone}
+              onChange={(e) => setRegField('phone', sanitizePhoneInput(e.target.value))}
+              onBlur={() => validateRegField('phone', reg.phone)}
+            />
+            {regErrors.phone
+              ? <span className="field-error">{regErrors.phone}</span>
+              : <span className="field-hint">Solo números. Celulares: 0412, 0414, 0416, 0424 o 0426.</span>}
           </div>
           <div className="form-group">
             <label className="form-label">Contraseña</label>
             <div className="input-group">
-              <input id="regPass" className="form-control" type={showRegPass ? 'text' : 'password'} placeholder="Mínimo 6 caracteres" required />
+              <input
+                id="regPass"
+                className={`form-control ${regErrors.password ? 'is-invalid' : ''}`}
+                type={showRegPass ? 'text' : 'password'}
+                placeholder="Mínimo 6 caracteres"
+                value={reg.password}
+                onChange={(e) => setRegField('password', e.target.value)}
+                onBlur={() => validateRegField('password', reg.password)}
+                required
+              />
               <span className="input-toggle-pass" onClick={() => setShowRegPass(!showRegPass)}>👁</span>
             </div>
+            {regErrors.password && <span className="field-error">{regErrors.password}</span>}
           </div>
           <button className="btn btn-green w-full mt-4" type="submit" disabled={loading}>
             {loading ? 'Creando cuenta...' : 'Crear Cuenta'}

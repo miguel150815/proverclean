@@ -3,6 +3,14 @@
 import { useEffect, useState } from 'react';
 import type { InvoiceItem, ServiceRequest } from '@/lib/types';
 import { useExchangeRate } from '@/lib/hooks/useExchangeRate';
+import { IVA_PERCENT, IVA_RATE } from '@/lib/constants';
+import {
+  sanitizeNumericInput,
+  sanitizePhoneInput,
+  validateEmail,
+  validateNumeric,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 interface Props {
   /** Pre-populate from a service request (optional) */
@@ -17,8 +25,6 @@ interface Props {
   onCreated?: (invoiceId: number) => void;
   onCancel?: () => void;
 }
-
-const DEFAULT_TAX = 0.16;
 
 const emptyItem = (): InvoiceItem => ({ name: '', qty: 1, unit_price_usd: 0, total_usd: 0 });
 
@@ -82,7 +88,11 @@ export default function InvoiceForm({
   const [notes,         setNotes]         = useState(
     defaultServiceDescription ? `Detalles de la solicitud #${defaultRequestId}: ${defaultServiceDescription}` : ''
   );
-  const [taxRate,       setTaxRate]       = useState(DEFAULT_TAX);
+
+  // El IVA es fijo en Venezuela (16%) y no es editable.
+  const taxRate = IVA_RATE;
+
+  const [clientErrors, setClientErrors] = useState<{ email?: string; phone?: string }>({});
 
   const [items, setItems] = useState<InvoiceItem[]>(() => {
     if (defaultServiceName) {
@@ -135,7 +145,7 @@ export default function InvoiceForm({
       const next = [...prev];
       const item = { ...next[idx] };
       if (field === 'name') item.name = value as string;
-      if (field === 'qty') item.qty = Math.max(1, Number(value) || 1);
+      if (field === 'qty') item.qty = Math.max(1, Math.round(Number(value) || 0) || 1);
       if (field === 'unit_price_usd') item.unit_price_usd = Number(value) || 0;
       item.total_usd = parseFloat((item.qty * item.unit_price_usd).toFixed(2));
       next[idx] = item;
@@ -165,9 +175,42 @@ export default function InvoiceForm({
       setError('El nombre y email del cliente son obligatorios.');
       return;
     }
-    if (items.some((i) => !i.name || i.unit_price_usd <= 0)) {
-      setError('Todos los ítems deben tener nombre y precio mayor a 0.');
+
+    // ── Validación de datos ────────────────────────────────────────────────
+    const emailCheck = validateEmail(clientEmail, { required: true });
+    const phoneCheck = validateVenezuelanPhone(clientPhone);
+    setClientErrors({
+      email: emailCheck.valid ? undefined : emailCheck.error,
+      phone: phoneCheck.valid ? undefined : phoneCheck.error,
+    });
+    if (!emailCheck.valid || !phoneCheck.valid) {
+      setError(emailCheck.valid ? (phoneCheck.error ?? 'Revisa los datos del cliente.') : (emailCheck.error ?? ''));
       return;
+    }
+
+    for (const [index, item] of items.entries()) {
+      const label = `Ítem ${index + 1}`;
+
+      if (!item.name || !item.name.trim()) {
+        setError(`${label}: falta la descripción.`);
+        return;
+      }
+
+      const qtyCheck = validateNumeric(item.qty, {
+        required: true, integer: true, min: 1, label: `${label} — cantidad`,
+      });
+      if (!qtyCheck.valid) {
+        setError(qtyCheck.error ?? 'Revisa la cantidad.');
+        return;
+      }
+
+      const priceCheck = validateNumeric(item.unit_price_usd, {
+        required: true, min: 0.01, label: `${label} — precio`,
+      });
+      if (!priceCheck.valid) {
+        setError(priceCheck.error ?? 'Revisa el precio.');
+        return;
+      }
     }
 
     setSaving(true);
@@ -179,11 +222,11 @@ export default function InvoiceForm({
           request_id: linkedReqId ?? null,
           client_id: linkedClientId,
           client_name: clientName,
-          client_email: clientEmail,
-          client_phone: clientPhone,
+          client_email: emailCheck.value ?? clientEmail,
+          client_phone: phoneCheck.value ?? '',
           client_address: clientAddress,
           items,
-          tax_rate: taxRate,
+          tax_rate: IVA_RATE,
           notes,
           status: 'issued',
         }),
@@ -249,7 +292,7 @@ export default function InvoiceForm({
         </select>
         {linked && (
           <div style={{ fontSize: '0.74rem', color: 'var(--blue-light)', fontWeight: 600, marginTop: 6 }}>
-            ✅ Datos sincronizados desde la solicitud #{linkedReqId} — ingresa solo el precio y el IVA.
+            ✅ Datos sincronizados desde la solicitud #{linkedReqId} — ingresa solo el precio.
           </div>
         )}
         {!linked && pendingReqs.length === 0 && (
@@ -278,22 +321,38 @@ export default function InvoiceForm({
         <div className="form-group">
           <label className="form-label">Email *</label>
           <input
-            className="form-input"
+            className={`form-input ${clientErrors.email ? 'is-invalid' : ''}`}
             type="email"
             value={clientEmail}
             onChange={(e) => setClientEmail(e.target.value)}
             readOnly={linked}
             required
           />
+          {clientErrors.email && <span className="field-error">{clientErrors.email}</span>}
         </div>
         <div className="form-group">
           <label className="form-label">Teléfono</label>
           <input
-            className="form-input"
+            className={`form-input ${clientErrors.phone ? 'is-invalid' : ''}`}
+            type="tel"
+            inputMode="numeric"
+            placeholder="0412-123-4567"
             value={clientPhone}
-            onChange={(e) => setClientPhone(e.target.value)}
-            readOnly={linked}
+            onChange={(e) => {
+              const next = sanitizePhoneInput(e.target.value);
+              setClientPhone(next);
+              if (clientErrors.phone) {
+                const check = validateVenezuelanPhone(next);
+                setClientErrors((prev) => ({ ...prev, phone: check.valid ? undefined : check.error }));
+              }
+            }}
           />
+          {clientErrors.phone
+            ? <span className="field-error">{clientErrors.phone}</span>
+            : <span className="field-hint">
+                {linked ? 'Sincronizado de la solicitud — puedes corregirlo. ' : ''}
+                Solo números. Celulares: 0412, 0414, 0416, 0424 o 0426.
+              </span>}
         </div>
         <div className="form-group">
           <label className="form-label">Dirección</label>
@@ -334,9 +393,14 @@ export default function InvoiceForm({
                 {idx === 0 && <label className="form-label">Cant.</label>}
                 <input
                   className="form-input"
-                  type="number" min="1" step="1"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  step="1"
                   value={item.qty}
-                  onChange={(e) => updateItem(idx, 'qty', e.target.value)}
+                  onChange={(e) =>
+                    updateItem(idx, 'qty', sanitizeNumericInput(e.target.value, false))
+                  }
                 />
               </div>
             )}
@@ -344,10 +408,15 @@ export default function InvoiceForm({
               {idx === 0 && <label className="form-label">Precio (USD)</label>}
               <input
                 className="form-input"
-                type="number" min="0" step="0.01"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
                 placeholder="0.00"
                 value={item.unit_price_usd || ''}
-                onChange={(e) => updateItem(idx, 'unit_price_usd', e.target.value)}
+                onChange={(e) =>
+                  updateItem(idx, 'unit_price_usd', sanitizeNumericInput(e.target.value))
+                }
               />
             </div>
             <div className="form-group" style={{ flex: 1 }}>
@@ -369,15 +438,14 @@ export default function InvoiceForm({
         ))}
       </div>
 
-      {/* IVA — segundo campo manual */}
-      <div className="form-group" style={{ marginTop: 8, maxWidth: 220 }}>
-        <label className="form-label">IVA (%)</label>
-        <input
-          className="form-input"
-          type="number" min="0" step="1" max="100"
-          value={Math.round(taxRate * 100)}
-          onChange={(e) => setTaxRate(parseFloat(e.target.value) / 100 || 0)}
-        />
+      {/* IVA — fijo en Venezuela (16%), no editable */}
+      <div className="form-group" style={{ marginTop: 8, maxWidth: 260 }}>
+        <label className="form-label">IVA</label>
+        <div className="field-static">
+          <span className="material-icons" style={{ fontSize: '1rem', color: 'var(--green)' }}>lock</span>
+          {IVA_PERCENT}% (fijo)
+        </div>
+        <span className="field-hint">El IVA es fijo y no se puede modificar.</span>
       </div>
 
       {/* Totals Summary (cálculo automático) */}
@@ -386,7 +454,7 @@ export default function InvoiceForm({
           <span>Subtotal</span><span>{formatUsd(subtotalUsd)}</span>
         </div>
         <div className="inv-totals-row">
-          <span>IVA ({Math.round(taxRate * 100)}%)</span><span>{formatUsd(taxAmountUsd)}</span>
+          <span>IVA ({IVA_PERCENT}%)</span><span>{formatUsd(taxAmountUsd)}</span>
         </div>
         <div className="inv-totals-row total">
           <span>TOTAL USD</span><span>{formatUsd(totalUsd)}</span>

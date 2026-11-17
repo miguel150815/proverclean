@@ -196,6 +196,42 @@ select.form-control { appearance: none; cursor: pointer; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
 
+/* ── Validación de campos ── */
+.form-control.is-invalid,
+.form-input.is-invalid,
+input.is-invalid,
+textarea.is-invalid,
+select.is-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+}
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #ef4444;
+  line-height: 1.35;
+}
+.field-error::before { content: '⚠'; font-size: 0.8rem; }
+.field-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.field-static {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: var(--bg-input);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
 .input-group { position: relative; }
 .input-group .form-control { padding-right: 44px; }
 .input-toggle-pass {

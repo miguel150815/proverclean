@@ -2,8 +2,17 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { User } from '@/lib/types';
+import {
+  sanitizePhoneInput,
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 type AdminUser = Pick<User, 'id' | 'name' | 'email' | 'phone' | 'role'> & { created_at?: string };
+
+type FormErrors = Partial<Record<'name' | 'email' | 'phone' | 'password', string>>;
 
 export default function AdminsPage() {
   const [admins, setAdmins] = useState<AdminUser[]>([]);
@@ -13,6 +22,7 @@ export default function AdminsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -54,13 +64,56 @@ export default function AdminsPage() {
     setPhone('');
     setPassword('');
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
+  }
+
+  /** Valida un campo del formulario y guarda/limpia su mensaje de error. */
+  function validateField(field: keyof FormErrors, value: string) {
+    let check;
+    switch (field) {
+      case 'name':
+        check = validateName(value, { required: true });
+        break;
+      case 'email':
+        check = validateEmail(value, { required: true });
+        break;
+      case 'phone':
+        check = validateVenezuelanPhone(value);
+        break;
+      case 'password':
+        check = validatePassword(value);
+        break;
+      default:
+        check = { valid: true };
+    }
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (check.valid) delete next[field];
+      else next[field] = check.error;
+      return next;
+    });
+    return check.valid;
   }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setFormLoading(true);
     setFormError('');
+    setFieldErrors({});
+
+    // Validación en el cliente antes de enviar
+    const nameOk = validateField('name', name);
+    const emailOk = validateField('email', email);
+    const phoneOk = validateField('phone', phone);
+    const passOk = validateField('password', password);
+
+    if (!nameOk || !emailOk || !phoneOk || !passOk) {
+      setFormError('Revisa los campos marcados antes de crear el administrador.');
+      setFormLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch('/api/admins', {
         method: 'POST',
@@ -148,19 +201,53 @@ export default function AdminsPage() {
             <div className="form-grid">
               <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Nombre *</label>
-                <input className="form-control" value={name} onChange={(e) => setName(e.target.value)} required />
+                <input
+                  className={`form-control ${fieldErrors.name ? 'is-invalid' : ''}`}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={() => validateField('name', name)}
+                  required
+                />
+                {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
               </div>
               <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Email *</label>
-                <input type="email" className="form-control" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <input
+                  type="email"
+                  className={`form-control ${fieldErrors.email ? 'is-invalid' : ''}`}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => validateField('email', email)}
+                  required
+                />
+                {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
               </div>
               <div className="form-group">
                 <label className="form-label">Teléfono</label>
-                <input className="form-control" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <input
+                  className={`form-control ${fieldErrors.phone ? 'is-invalid' : ''}`}
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="0412-123-4567"
+                  value={phone}
+                  onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
+                  onBlur={() => validateField('phone', phone)}
+                />
+                {fieldErrors.phone
+                  ? <span className="field-error">{fieldErrors.phone}</span>
+                  : <span className="field-hint">Solo números. Celulares: 0412, 0414, 0416, 0424 o 0426.</span>}
               </div>
               <div className="form-group">
                 <label className="form-label">Contraseña *</label>
-                <input type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <input
+                  type="password"
+                  className={`form-control ${fieldErrors.password ? 'is-invalid' : ''}`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onBlur={() => validateField('password', password)}
+                  required
+                />
+                {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
               </div>
             </div>
 

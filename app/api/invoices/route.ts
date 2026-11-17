@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import type { InvoiceItem, InvoiceStatus } from '@/lib/types';
+import { IVA_RATE } from '@/lib/constants';
+import {
+  validateEmail,
+  validateName,
+  validateNumeric,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 function getSession(request: NextRequest) {
   const cookie = request.cookies.get('pc_session')?.value;
@@ -84,7 +91,7 @@ export async function POST(request: NextRequest) {
 
   const {
     request_id, client_id, client_name, client_email,
-    client_phone, client_address, items, tax_rate, notes, status,
+    client_phone, client_address, items, notes, status,
   } = body as {
     request_id?: number;
     client_id?: number;
@@ -93,6 +100,7 @@ export async function POST(request: NextRequest) {
     client_phone?: string;
     client_address?: string;
     items: InvoiceItem[];
+    /** Ignorado: el IVA es fijo (16%). */
     tax_rate?: number;
     notes?: string;
     status?: InvoiceStatus;
@@ -100,6 +108,46 @@ export async function POST(request: NextRequest) {
 
   if (!client_name || !client_email || !items?.length) {
     return NextResponse.json({ success: false, error: 'Faltan campos requeridos.' }, { status: 400 });
+  }
+
+  // ── Validación de datos ────────────────────────────────────────────────────
+  const nameCheck = validateName(client_name, { required: true });
+  if (!nameCheck.valid) {
+    return NextResponse.json({ success: false, error: nameCheck.error }, { status: 400 });
+  }
+  const emailCheck = validateEmail(client_email, { required: true });
+  if (!emailCheck.valid) {
+    return NextResponse.json({ success: false, error: emailCheck.error }, { status: 400 });
+  }
+  const phoneCheck = validateVenezuelanPhone(client_phone ?? '');
+  if (!phoneCheck.valid) {
+    return NextResponse.json({ success: false, error: phoneCheck.error }, { status: 400 });
+  }
+
+  // Cada ítem debe tener cantidad entera y precio numérico positivo.
+  for (const [index, item] of items.entries()) {
+    const label = `Ítem ${index + 1}`;
+
+    if (!item?.name || !String(item.name).trim()) {
+      return NextResponse.json(
+        { success: false, error: `${label}: falta la descripción.` },
+        { status: 400 }
+      );
+    }
+
+    const qtyCheck = validateNumeric(item.qty, {
+      required: true, integer: true, min: 1, label: `${label} — cantidad`,
+    });
+    if (!qtyCheck.valid) {
+      return NextResponse.json({ success: false, error: qtyCheck.error }, { status: 400 });
+    }
+
+    const priceCheck = validateNumeric(item.unit_price_usd, {
+      required: true, min: 0.01, label: `${label} — precio`,
+    });
+    if (!priceCheck.valid) {
+      return NextResponse.json({ success: false, error: priceCheck.error }, { status: 400 });
+    }
   }
 
   // Si la factura viene de una solicitud de servicio, resolver el client_id
@@ -146,7 +194,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'No hay tasa de cambio configurada.' }, { status: 500 });
   }
 
-  const effectiveTaxRate = tax_rate ?? 0.16;
+  // El IVA es fijo en Venezuela (16%); cualquier valor enviado se ignora.
+  const effectiveTaxRate = IVA_RATE;
 
   // Calculate totals
   const subtotal_usd  = items.reduce((s, i) => s + (i.total_usd ?? i.unit_price_usd * i.qty), 0);
@@ -163,7 +212,7 @@ export async function POST(request: NextRequest) {
       client_id: resolvedClientId,
       client_name,
       client_email,
-      client_phone: client_phone ?? null,
+      client_phone: phoneCheck.value ?? null,
       client_address: client_address ?? null,
       items,
       subtotal_usd,

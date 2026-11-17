@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import {
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 function getSession(request: NextRequest) {
   const cookie = request.cookies.get('pc_session')?.value;
@@ -45,11 +51,21 @@ export async function POST(request: NextRequest) {
   if (!name || !email || !password) {
     return NextResponse.json({ success: false, error: 'Nombre, email y contraseña son requeridos.' }, { status: 400 });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ success: false, error: 'Email inválido.' }, { status: 400 });
+  const nameCheck = validateName(name, { required: true });
+  if (!nameCheck.valid) {
+    return NextResponse.json({ success: false, error: nameCheck.error }, { status: 400 });
   }
-  if (password.length < 6) {
-    return NextResponse.json({ success: false, error: 'La contraseña debe tener al menos 6 caracteres.' }, { status: 400 });
+  const emailCheck = validateEmail(email, { required: true });
+  if (!emailCheck.valid) {
+    return NextResponse.json({ success: false, error: emailCheck.error }, { status: 400 });
+  }
+  const phoneCheck = validateVenezuelanPhone(phone);
+  if (!phoneCheck.valid) {
+    return NextResponse.json({ success: false, error: phoneCheck.error }, { status: 400 });
+  }
+  const passwordCheck = validatePassword(password);
+  if (!passwordCheck.valid) {
+    return NextResponse.json({ success: false, error: passwordCheck.error }, { status: 400 });
   }
 
   const { hashPassword } = await import('@/lib/auth-utils');
@@ -68,7 +84,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await supabase
     .from('users')
-    .insert({ name, email, phone: phone || null, role: 'admin', password: password_hash })
+    .insert({ name, email, phone: phoneCheck.value ?? null, role: 'admin', password: password_hash })
     .select('id, name, email, phone, role, created_at')
     .single();
 

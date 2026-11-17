@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import {
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 const serviceClient = () => createServiceClient();
 
@@ -118,17 +124,21 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { success: false, error: 'Email inválido.' },
-        { status: 400 }
-      );
+    const nameCheck = validateName(name, { required: true });
+    if (!nameCheck.valid) {
+      return NextResponse.json({ success: false, error: nameCheck.error }, { status: 400 });
     }
-    if (password.length < 6) {
-      return NextResponse.json(
-        { success: false, error: 'La contraseña debe tener al menos 6 caracteres.' },
-        { status: 400 }
-      );
+    const emailCheck = validateEmail(email, { required: true });
+    if (!emailCheck.valid) {
+      return NextResponse.json({ success: false, error: emailCheck.error }, { status: 400 });
+    }
+    const phoneCheck = validateVenezuelanPhone(phone);
+    if (!phoneCheck.valid) {
+      return NextResponse.json({ success: false, error: phoneCheck.error }, { status: 400 });
+    }
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.valid) {
+      return NextResponse.json({ success: false, error: passwordCheck.error }, { status: 400 });
     }
 
     const { data: existing } = await supabase
@@ -149,7 +159,7 @@ export async function POST(request: NextRequest) {
 
     const { data: newUser, error: insertError } = await supabase
       .from('users')
-      .insert({ name, email, password: password_hash, role: 'client', phone })
+      .insert({ name, email, password: password_hash, role: 'client', phone: phoneCheck.value ?? null })
       .select('id, name, email, role')
       .single();
 

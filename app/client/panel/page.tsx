@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Service, ServiceRequest, Invoice, User } from '@/lib/types';
 import { STATUS_LABELS, STATUS_COLORS } from '@/lib/types';
 import InvoiceDownloadButton from '@/components/client/InvoiceDownloadButton';
+import { sanitizePhoneInput, validateVenezuelanPhone } from '@/lib/validation';
 
 const ICON_MAP: Record<string, string> = {
   sanitizer: '🧴',
@@ -39,6 +40,7 @@ export default function ClientPanelPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
   const title = useMemo(() => {
@@ -174,6 +176,7 @@ export default function ClientPanelPage() {
   function closeModal() {
     setModalOpen(false);
     setSelectedService(null);
+    setPhoneError('');
     formRef.current?.reset();
   }
 
@@ -214,6 +217,18 @@ export default function ClientPanelPage() {
       setSubmitting(false);
       return;
     }
+
+    // ── Validación del teléfono (formato venezolano) ────────────────────────
+    const phoneCheck = validateVenezuelanPhone(payload.client_phone ?? '');
+    if (!phoneCheck.valid) {
+      setPhoneError(phoneCheck.error ?? 'Revisa el número de teléfono.');
+      setFormAlertType('error');
+      setFormAlert(phoneCheck.error ?? 'Revisa el número de teléfono.');
+      setSubmitting(false);
+      return;
+    }
+    setPhoneError('');
+    payload.client_phone = phoneCheck.value ?? '';
 
     try {
       const res = await fetch('/api/requests', {
@@ -489,11 +504,23 @@ export default function ClientPanelPage() {
                 <label className="form-label" htmlFor="cf-phone">Teléfono de contacto</label>
                 <input
                   id="cf-phone"
-                  className="form-control"
+                  className={`form-control ${phoneError ? 'is-invalid' : ''}`}
                   type="tel"
-                  placeholder="0412-000-0000"
+                  inputMode="numeric"
+                  placeholder="0412-123-4567"
                   defaultValue={me?.phone ?? ''}
+                  onChange={(e) => {
+                    e.target.value = sanitizePhoneInput(e.target.value);
+                    if (phoneError) setPhoneError('');
+                  }}
+                  onBlur={(e) => {
+                    const check = validateVenezuelanPhone(e.target.value);
+                    setPhoneError(check.valid ? '' : (check.error ?? ''));
+                  }}
                 />
+                {phoneError
+                  ? <span className="field-error">{phoneError}</span>
+                  : <span className="field-hint">Solo números. Celulares: 0412, 0414, 0416, 0424 o 0426.</span>}
               </div>
 
               <div className="form-row">

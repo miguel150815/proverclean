@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import type { RequestStatus } from '@/lib/types';
+import {
+  validateEmail,
+  validateName,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 function getSession(request: NextRequest) {
   const cookie = request.cookies.get('pc_session')?.value;
@@ -76,6 +81,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Faltan campos requeridos.' }, { status: 400 });
   }
 
+  // ── Validación de datos ────────────────────────────────────────────────────
+  const nameCheck = validateName(client_name, { required: true });
+  if (!nameCheck.valid) {
+    return NextResponse.json({ success: false, error: nameCheck.error }, { status: 400 });
+  }
+  const emailCheck = validateEmail(client_email, { required: true });
+  if (!emailCheck.valid) {
+    return NextResponse.json({ success: false, error: emailCheck.error }, { status: 400 });
+  }
+  const phoneCheck = validateVenezuelanPhone(client_phone ?? '');
+  if (!phoneCheck.valid) {
+    return NextResponse.json({ success: false, error: phoneCheck.error }, { status: 400 });
+  }
+
   // `service_id` es opcional para permitir solicitar sin seleccionar un servicio
   // (por ejemplo desde el formulario público).
   let resolvedServiceName: string | null = null;
@@ -96,7 +115,9 @@ export async function POST(request: NextRequest) {
     .from('service_requests')
     .insert({
       client_id: session?.id ?? null,
-      client_name, client_email, client_phone,
+      client_name,
+      client_email,
+      client_phone: phoneCheck.value ?? null,
       service_id: service_id ? Number(service_id) : null,
       service_name: resolvedServiceName ?? body.service_name ?? 'Sin especificar',
       address, municipality, preferred_date, preferred_time, description,

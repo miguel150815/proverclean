@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import { validateNumeric } from '@/lib/validation';
 
 function getSession(request: NextRequest) {
   const cookie = request.cookies.get('pc_session')?.value;
@@ -46,11 +47,18 @@ export async function PUT(request: NextRequest) {
   }
 
   const body = await request.json();
-  const rate = parseFloat(body.rate_usd_bs);
 
-  if (isNaN(rate) || rate <= 0) {
-    return NextResponse.json({ success: false, error: 'La tasa debe ser un número positivo.' }, { status: 400 });
+  // Solo se admiten números, con un rango razonable para la tasa BCV.
+  const rateCheck = validateNumeric(body.rate_usd_bs, {
+    required: true,
+    min: 0.01,
+    max: 100000,
+    label: 'La tasa de cambio',
+  });
+  if (!rateCheck.valid) {
+    return NextResponse.json({ success: false, error: rateCheck.error }, { status: 400 });
   }
+  const rate = Number(rateCheck.value);
 
   const supabase = createServiceClient();
 

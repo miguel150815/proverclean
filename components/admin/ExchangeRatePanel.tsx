@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useExchangeRate } from '@/lib/hooks/useExchangeRate';
+import { sanitizeNumericInput, validateNumeric } from '@/lib/validation';
 
 export default function ExchangeRatePanel() {
   const { rate, loading, error, refetch, formatBs } = useExchangeRate();
@@ -9,19 +10,30 @@ export default function ExchangeRatePanel() {
   const [newRate, setNewRate]   = useState('');
   const [saving, setSaving]     = useState(false);
   const [saveMsg, setSaveMsg]   = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [rateError, setRateError] = useState('');
 
   function startEdit() {
     setNewRate(rate ? String(rate.rate_usd_bs) : '');
     setSaveMsg(null);
+    setRateError('');
     setEditing(true);
   }
 
   async function handleSave() {
-    const val = parseFloat(newRate);
-    if (isNaN(val) || val <= 0) {
-      setSaveMsg({ type: 'err', text: 'Ingresa un número positivo válido.' });
+    const check = validateNumeric(newRate, {
+      required: true,
+      min: 0.01,
+      max: 100000,
+      label: 'La tasa de cambio',
+    });
+    if (!check.valid) {
+      setRateError(check.error ?? 'Ingresa un número positivo válido.');
+      setSaveMsg(null);
       return;
     }
+    setRateError('');
+    const val = Number(check.value);
+
     setSaving(true);
     setSaveMsg(null);
     try {
@@ -91,15 +103,26 @@ export default function ExchangeRatePanel() {
           <div className="form-group">
             <label className="form-label">Nueva Tasa (Bs. por 1 USD)</label>
             <input
-              className="form-input"
+              className={`form-input ${rateError ? 'is-invalid' : ''}`}
               type="number"
+              inputMode="decimal"
               step="0.01"
               min="0.01"
               value={newRate}
-              onChange={(e) => setNewRate(e.target.value)}
+              onChange={(e) => {
+                setNewRate(sanitizeNumericInput(e.target.value));
+                if (rateError) setRateError('');
+              }}
+              onBlur={() => {
+                const check = validateNumeric(newRate, {
+                  required: true, min: 0.01, max: 100000, label: 'La tasa de cambio',
+                });
+                setRateError(check.valid ? '' : (check.error ?? ''));
+              }}
               placeholder="Ej: 36.50"
               autoFocus
             />
+            {rateError && <span className="field-error">{rateError}</span>}
             <span className="er-preview">
               $100 USD = {newRate && !isNaN(parseFloat(newRate))
                 ? `Bs. ${(parseFloat(newRate) * 100).toLocaleString('es-VE', { minimumFractionDigits: 2 })}`
@@ -110,7 +133,7 @@ export default function ExchangeRatePanel() {
             <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
               {saving ? 'Guardando...' : 'Guardar Tasa'}
             </button>
-            <button className="btn btn-outline" onClick={() => { setEditing(false); setSaveMsg(null); }} disabled={saving}>
+            <button className="btn btn-outline" onClick={() => { setEditing(false); setSaveMsg(null); setRateError(''); }} disabled={saving}>
               Cancelar
             </button>
           </div>

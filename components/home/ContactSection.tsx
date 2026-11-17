@@ -2,12 +2,19 @@
 
 import { useEffect, useState, useRef } from 'react';
 import type { Service } from '@/lib/types';
+import {
+  sanitizePhoneInput,
+  validateEmail,
+  validateName,
+  validateVenezuelanPhone,
+} from '@/lib/validation';
 
 export default function ContactSection() {
   const [services, setServices] = useState<Service[]>([]);
   const [alertMsg, setAlertMsg] = useState('');
   const [alertType, setAlertType] = useState<'success' | 'error'>('success');
   const [loading, setLoading] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -46,18 +53,33 @@ export default function ContactSection() {
       description: getVal('c-msg'),
     };
 
-    if (!data.client_name || !data.client_email) {
+    // ── Validación de datos ──────────────────────────────────────────────────
+    const nameCheck = validateName(data.client_name, { required: true });
+    const emailCheck = validateEmail(data.client_email, { required: true });
+    const phoneCheck = validateVenezuelanPhone(data.client_phone);
+
+    if (!nameCheck.valid || !emailCheck.valid) {
       setAlertType('error');
-      setAlertMsg('Por favor completa tu nombre y correo electrónico.');
+      setAlertMsg(nameCheck.valid ? (emailCheck.error ?? '') : (nameCheck.error ?? ''));
       setLoading(false);
       return;
     }
+
+    if (!phoneCheck.valid) {
+      setPhoneError(phoneCheck.error ?? '');
+      setAlertType('error');
+      setAlertMsg(phoneCheck.error ?? 'Revisa el número de teléfono.');
+      setLoading(false);
+      return;
+    }
+
+    setPhoneError('');
 
     try {
       const res = await fetch('/api/requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, client_phone: phoneCheck.value ?? '' }),
       });
       const json = await res.json();
       if (json.success) {
@@ -124,7 +146,24 @@ export default function ContactSection() {
                   </div>
                   <div className="form-group">
                     <label className="form-label" htmlFor="c-phone">Teléfono</label>
-                    <input id="c-phone" className="form-control" type="tel" placeholder="0412-000-0000" />
+                    <input
+                      id="c-phone"
+                      className={`form-control ${phoneError ? 'is-invalid' : ''}`}
+                      type="tel"
+                      inputMode="numeric"
+                      placeholder="0412-123-4567"
+                      onChange={(e) => {
+                        e.target.value = sanitizePhoneInput(e.target.value);
+                        if (phoneError) setPhoneError('');
+                      }}
+                      onBlur={(e) => {
+                        const check = validateVenezuelanPhone(e.target.value);
+                        setPhoneError(check.valid ? '' : (check.error ?? ''));
+                      }}
+                    />
+                    {phoneError
+                      ? <span className="field-error">{phoneError}</span>
+                      : <span className="field-hint">Solo números. Celulares: 0412, 0414, 0416, 0424 o 0426.</span>}
                   </div>
                 </div>
                 <div className="form-group">
