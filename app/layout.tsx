@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import ForceReauthOnReload from '@/components/auth/ForceReauthOnReload';
+import CookieConsent from '@/components/legal/CookieConsent';
 import { Suspense } from 'react';
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function RootLayout({
           <ForceReauthOnReload />
         </Suspense>
         {children}
+        <CookieConsent />
       </body>
     </html>
   );

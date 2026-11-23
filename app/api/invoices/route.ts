@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
-import type { InvoiceItem, InvoiceStatus } from '@/lib/types';
+import { logAdminAction } from '@/lib/audit';
+import { INVOICE_STATUS_LABELS, type InvoiceItem, type InvoiceStatus } from '@/lib/types';
 import { IVA_RATE } from '@/lib/constants';
 import {
   validateEmail,
@@ -20,6 +21,11 @@ function getSession(request: NextRequest) {
 }
 
 const VALID_STATUSES: InvoiceStatus[] = ['draft', 'issued', 'paid', 'cancelled'];
+
+function invoiceStatusLabel(value: string | null | undefined): string {
+  if (!value) return '—';
+  return INVOICE_STATUS_LABELS[value as InvoiceStatus] ?? value;
+}
 
 // ─── GET: Listar facturas o una por ID ────────────────────────────────────────
 export async function GET(request: NextRequest) {
@@ -233,6 +239,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Error al crear la factura.' }, { status: 500 });
   }
 
+  await logAdminAction(request, {
+    actor: session,
+    action: 'create',
+    entity: 'invoice',
+    entityId: data.id,
+    description: `Creó la factura ${data.invoice_number} para ${data.client_name} por $${Number(data.total_usd).toFixed(2)}.`,
+    metadata: {
+      invoice_number: data.invoice_number,
+      client_name: data.client_name,
+      request_id: data.request_id,
+      status: data.status,
+      total_usd: data.total_usd,
+      total_bs: data.total_bs,
+    },
+  });
+
   return NextResponse.json({ success: true, message: 'Factura creada correctamente.', invoice: data }, { status: 201 });
 }
 
@@ -256,6 +278,12 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Estado no válido.' }, { status: 400 });
   }
 
+  const { data: existing } = await supabase
+    .from('invoices')
+    .select('id, invoice_number, client_name, status, notes')
+    .eq('id', id)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from('invoices')
     .update({ status, notes })
@@ -266,6 +294,35 @@ export async function PUT(request: NextRequest) {
   if (error) {
     return NextResponse.json({ success: false, error: 'Error al actualizar la factura.' }, { status: 500 });
   }
+
+  const statusChanged = Boolean(existing?.status && data.status && existing.status !== data.status);
+  const notesChanged = (existing?.notes ?? '') !== (data.notes ?? '');
+  const details = [`Actualizó la factura ${data.invoice_number} de ${data.client_name}.`];
+
+  if (statusChanged) {
+    details.push(`Estado: ${invoiceStatusLabel(existing?.status)} → ${invoiceStatusLabel(data.status)}.`);
+  }
+  if (notesChanged) {
+    details.push('Actualizó las notas.');
+  }
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'update',
+    entity: 'invoice',
+    entityId: id,
+    description: details.join(' '),
+    metadata: {
+      antes: {
+        status: existing?.status ?? null,
+        notes: existing?.notes ?? null,
+      },
+      despues: {
+        status: data.status ?? null,
+        notes: data.notes ?? null,
+      },
+    },
+  });
 
   return NextResponse.json({ success: true, invoice: data });
 }
@@ -321,6 +378,19 @@ export async function DELETE(request: NextRequest) {
       reverted = !updErr;
     }
   }
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'delete',
+    entity: 'invoice',
+    entityId: id,
+    description: `Eliminó la factura ${invoice.invoice_number}${invoice.request_id ? ` (solicitud #${invoice.request_id})` : ''}.`,
+    metadata: {
+      invoice_number: invoice.invoice_number,
+      request_id: invoice.request_id,
+      reverted,
+    },
+  });
 
   return NextResponse.json({
     success: true,

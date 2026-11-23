@@ -1,5 +1,14 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Auditoría de administradores
+
+El panel de administración incluye un registro de auditoría en `/admin/auditoria`.
+Para habilitarlo, ejecuta `supabase_audit_schema.sql` en el SQL Editor de Supabase
+después de los esquemas principales. Sin esa migración, el resto de la aplicación
+sigue funcionando, pero la página de auditoría mostrará un aviso de configuración.
+
+Las políticas públicas y la política de cookies están disponibles en `/politicas`.
+
 ## Getting Started
 
 First, run the development server:

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import { logAdminAction } from '@/lib/audit';
 import { validateNumeric } from '@/lib/validation';
 
 function getSession(request: NextRequest) {
@@ -65,7 +66,7 @@ export async function PUT(request: NextRequest) {
   // Get the current active rate row (we always update id=1 or the first row)
   const { data: existing } = await supabase
     .from('exchange_rates')
-    .select('id')
+    .select('id, rate_usd_bs')
     .order('updated_at', { ascending: false })
     .limit(1)
     .single();
@@ -89,6 +90,24 @@ export async function PUT(request: NextRequest) {
   if (result.error) {
     return NextResponse.json({ success: false, error: 'Error al actualizar la tasa.' }, { status: 500 });
   }
+
+  const previousRate = existing?.rate_usd_bs ?? null;
+  const newRate = result.data?.rate_usd_bs ?? rate;
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'update',
+    entity: 'exchange_rate',
+    entityId: result.data?.id ?? existing?.id ?? null,
+    description:
+      previousRate !== null
+        ? `Actualizó la tasa BCV: ${previousRate} → ${newRate} Bs/USD.`
+        : `Configuró la tasa BCV en ${newRate} Bs/USD.`,
+    metadata: {
+      antes: previousRate,
+      despues: newRate,
+    },
+  });
 
   return NextResponse.json({ success: true, message: 'Tasa BCV actualizada.', rate: result.data });
 }

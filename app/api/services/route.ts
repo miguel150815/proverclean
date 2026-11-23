@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import { logAdminAction } from '@/lib/audit';
 
 function getSession(request: NextRequest) {
   const cookie = request.cookies.get('pc_session')?.value;
@@ -63,6 +64,20 @@ export async function POST(request: NextRequest) {
   if (error) {
     return NextResponse.json({ success: false, error: 'Error al crear servicio.' }, { status: 500 });
   }
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'create',
+    entity: 'service',
+    entityId: data.id,
+    description: `Creó el servicio "${data.name}".`,
+    metadata: {
+      name: data.name,
+      price_range: data.price_range,
+      is_active: data.is_active,
+    },
+  });
+
   return NextResponse.json({ success: true, service: data }, { status: 201 });
 }
 
@@ -88,6 +103,12 @@ export async function PUT(request: NextRequest) {
   if (body.image_url !== undefined) updateFields.image_url = body.image_url;
   if (body.is_active !== undefined) updateFields.is_active = body.is_active;
 
+  const { data: existing } = await supabase
+    .from('services')
+    .select('name, description, short_desc, price_range, icon, image_url, is_active')
+    .eq('id', id)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from('services')
     .update(updateFields)
@@ -98,6 +119,31 @@ export async function PUT(request: NextRequest) {
   if (error) {
     return NextResponse.json({ success: false, error: 'Error al actualizar servicio.' }, { status: 500 });
   }
+
+  const before = (existing ?? {}) as Record<string, unknown>;
+  const after = (data ?? {}) as Record<string, unknown>;
+  const changedFields = Object.keys(updateFields).filter(
+    (key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null)
+  );
+  const oldName = typeof before.name === 'string' ? before.name : '';
+  const newName = typeof after.name === 'string' ? after.name : '';
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'update',
+    entity: 'service',
+    entityId: data.id,
+    description:
+      oldName && newName && oldName !== newName
+        ? `Actualizó el servicio "${oldName}" → "${newName}".`
+        : `Actualizó el servicio "${newName || oldName || `#${id}`}".`,
+    metadata: {
+      campos: changedFields,
+      antes: Object.fromEntries(changedFields.map((key) => [key, before[key] ?? null])),
+      despues: Object.fromEntries(changedFields.map((key) => [key, after[key] ?? null])),
+    },
+  });
+
   return NextResponse.json({ success: true, service: data });
 }
 
@@ -113,9 +159,25 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'ID requerido.' }, { status: 400 });
   }
 
+  const { data: existing } = await supabase
+    .from('services')
+    .select('name')
+    .eq('id', id)
+    .maybeSingle();
+
   const { error } = await supabase.from('services').delete().eq('id', id);
   if (error) {
     return NextResponse.json({ success: false, error: 'Error al eliminar servicio.' }, { status: 500 });
   }
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'delete',
+    entity: 'service',
+    entityId: id,
+    description: `Eliminó el servicio "${existing?.name ?? `#${id}`}".`,
+    metadata: { name: existing?.name ?? null },
+  });
+
   return NextResponse.json({ success: true, message: 'Servicio eliminado.' });
 }

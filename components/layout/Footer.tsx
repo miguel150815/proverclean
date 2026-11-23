@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function Footer() {
   return (
@@ -26,20 +27,22 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Servicios</h4>
             <ul>
-              <li><a href="#servicios">→ Sanitizing Service</a></li>
-              <li><a href="#servicios">→ Cleaners Profesionales</a></li>
-              <li><a href="#servicios">→ Insumos ProverClean</a></li>
-              <li><a href="#servicios">→ Duct Sanitize</a></li>
+              <li><Link href="/#servicios">→ Sanitizing Service</Link></li>
+              <li><Link href="/#servicios">→ Cleaners Profesionales</Link></li>
+              <li><Link href="/#servicios">→ Insumos ProverClean</Link></li>
+              <li><Link href="/#servicios">→ Duct Sanitize</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h4>Empresa</h4>
             <ul>
-              <li><a href="#nosotros">→ Nosotros</a></li>
-              <li><a href="#certificaciones">→ Certificaciones</a></li>
-              <li><a href="#why-us">→ ¿Por qué elegirnos?</a></li>
-              <li><a href="#contacto">→ Contacto</a></li>
+              <li><Link href="/#nosotros">→ Nosotros</Link></li>
+              <li><Link href="/#certificaciones">→ Certificaciones</Link></li>
+              <li><Link href="/#why-us">→ ¿Por qué elegirnos?</Link></li>
+              <li><Link href="/#contacto">→ Contacto</Link></li>
+              <li><Link href="/politicas">→ Políticas y Seguridad</Link></li>
+              <li><Link href="/politicas#cookies">→ Política de Cookies</Link></li>
             </ul>
           </div>
 

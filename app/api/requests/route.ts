@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
-import type { RequestStatus } from '@/lib/types';
+import { logAdminAction } from '@/lib/audit';
+import { STATUS_LABELS, type RequestStatus } from '@/lib/types';
 import {
   validateEmail,
   validateName,
@@ -18,6 +19,11 @@ function getSession(request: NextRequest) {
 }
 
 const VALID_STATUSES: RequestStatus[] = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled'];
+
+function statusLabel(value: string | null | undefined): string {
+  if (!value) return '—';
+  return STATUS_LABELS[value as RequestStatus] ?? value;
+}
 
 // ─── GET ─────────────────────────────────────────────────────────────────────
 export async function GET(request: NextRequest) {
@@ -129,6 +135,21 @@ export async function POST(request: NextRequest) {
   if (error) {
     return NextResponse.json({ success: false, error: 'Error al crear solicitud.' }, { status: 500 });
   }
+
+  if (session?.role === 'admin') {
+    await logAdminAction(request, {
+      actor: session,
+      action: 'create',
+      entity: 'request',
+      entityId: data.id,
+      description: `Creó la solicitud #${data.id} para ${data.client_name}.`,
+      metadata: {
+        service_name: data.service_name,
+        status: data.status,
+      },
+    });
+  }
+
   return NextResponse.json({ success: true, message: 'Solicitud enviada correctamente.', id: data.id }, { status: 201 });
 }
 
@@ -151,6 +172,12 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Estado no válido.' }, { status: 400 });
   }
 
+  const { data: existing } = await supabase
+    .from('service_requests')
+    .select('id, client_name, status, admin_notes')
+    .eq('id', id)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from('service_requests')
     .update({ status, admin_notes })
@@ -161,6 +188,36 @@ export async function PUT(request: NextRequest) {
   if (error) {
     return NextResponse.json({ success: false, error: 'Error al actualizar.' }, { status: 500 });
   }
+
+  const statusChanged = Boolean(existing?.status && data.status && existing.status !== data.status);
+  const notesChanged = (existing?.admin_notes ?? '') !== (data.admin_notes ?? '');
+  const details = [`Actualizó la solicitud #${id} de ${data.client_name}.`];
+
+  if (statusChanged) {
+    details.push(`Estado: ${statusLabel(existing?.status)} → ${statusLabel(data.status)}.`);
+  }
+  if (notesChanged) {
+    details.push('Actualizó las notas internas.');
+  }
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'update',
+    entity: 'request',
+    entityId: id,
+    description: details.join(' '),
+    metadata: {
+      antes: {
+        status: existing?.status ?? null,
+        admin_notes: existing?.admin_notes ?? null,
+      },
+      despues: {
+        status: data.status ?? null,
+        admin_notes: data.admin_notes ?? null,
+      },
+    },
+  });
+
   return NextResponse.json({ success: true, message: 'Solicitud actualizada.', request: data });
 }
 
@@ -178,7 +235,7 @@ export async function DELETE(request: NextRequest) {
 
   const { data: req, error: fetchErr } = await supabase
     .from('service_requests')
-    .select('client_id')
+    .select('client_id, client_name, status, service_name')
     .eq('id', id)
     .single();
 
@@ -188,6 +245,20 @@ export async function DELETE(request: NextRequest) {
 
   if (session.role === 'admin') {
     await supabase.from('service_requests').delete().eq('id', id);
+
+    await logAdminAction(request, {
+      actor: session,
+      action: 'delete',
+      entity: 'request',
+      entityId: id,
+      description: `Eliminó la solicitud #${id} de ${req.client_name}.`,
+      metadata: {
+        client_name: req.client_name,
+        service_name: req.service_name,
+        status: req.status,
+      },
+    });
+
     return NextResponse.json({ success: true, message: 'Solicitud eliminada.' });
   }
 

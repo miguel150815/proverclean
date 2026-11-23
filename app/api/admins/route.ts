@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import { logAdminAction } from '@/lib/audit';
 import {
   validateEmail,
   validateName,
@@ -91,6 +92,19 @@ export async function POST(request: NextRequest) {
   if (error || !data) {
     return NextResponse.json({ success: false, error: 'Error al crear administrador.' }, { status: 500 });
   }
+
+  await logAdminAction(request, {
+    actor: session,
+    action: 'create',
+    entity: 'admin',
+    entityId: data.id,
+    description: `Creó el administrador "${data.name}" (${data.email}).`,
+    metadata: {
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+    },
+  });
 
   return NextResponse.json({ success: true, admin: data }, { status: 201 });
 }

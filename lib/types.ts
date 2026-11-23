@@ -133,3 +133,53 @@ export const INVOICE_STATUS_COLORS: Record<InvoiceStatus, string> = {
   paid: '#6CB33F',
   cancelled: '#ef4444',
 };
+
+// ─── Audit Module Types ──────────────────────────────────────────────────────
+
+export type AuditAction =
+  | 'create'
+  | 'update'
+  | 'delete'
+  | 'login'
+  | 'logout'
+  | 'login_failed';
+
+export type AuditEntity =
+  | 'service'
+  | 'request'
+  | 'invoice'
+  | 'admin'
+  | 'exchange_rate'
+  | 'session';
+
+export interface AuditLog {
+  id: number;
+  admin_id?: number | null;
+  admin_name: string;
+  admin_email?: string | null;
+  action: AuditAction;
+  entity: AuditEntity;
+  entity_id?: string | null;
+  description: string;
+  metadata?: Record<string, unknown> | null;
+  ip_address?: string | null;
+  created_at: string;
+}
+
+export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
+  create: 'Creó',
+  update: 'Actualizó',
+  delete: 'Eliminó',
+  login: 'Inició sesión',
+  logout: 'Cerró sesión',
+  login_failed: 'Acceso fallido',
+};
+
+export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
+  service: 'Servicio',
+  request: 'Solicitud',
+  invoice: 'Factura',
+  admin: 'Administrador',
+  exchange_rate: 'Tasa de cambio',
+  session: 'Sesión',
+};

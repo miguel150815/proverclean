@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { User } from '@/lib/types';
 
@@ -53,10 +54,11 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
   }
 
   const links = [
-    { href: '#servicios', label: 'Servicios' },
-    { href: '#nosotros', label: 'Nosotros' },
-    { href: '#certificaciones', label: 'Certificaciones' },
-    { href: '#contacto', label: 'Contacto' },
+    { href: '/#servicios', label: 'Servicios' },
+    { href: '/#nosotros', label: 'Nosotros' },
+    { href: '/#certificaciones', label: 'Certificaciones' },
+    { href: '/#contacto', label: 'Contacto' },
+    { href: '/politicas', label: 'Políticas' },
   ];
 
   return (
@@ -78,7 +80,7 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
             <ul className="nav-links">
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="nav-link">{l.label}</a>
+                  <Link href={l.href} className="nav-link">{l.label}</Link>
                 </li>
               ))}
             </ul>
@@ -115,9 +117,9 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
       <div className={`mobile-menu ${mobileOpen ? 'open' : ''}`} id="mobileMenu">
         <button className="mobile-menu-close" onClick={() => setMobileOpen(false)}>✕</button>
         {links.map((l) => (
-          <a key={l.href} href={l.href} className="mobile-link" onClick={() => setMobileOpen(false)}>
+          <Link key={l.href} href={l.href} className="mobile-link" onClick={() => setMobileOpen(false)}>
             {l.label}
-          </a>
+          </Link>
         ))}
         {me ? (
           <button

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
+import { logAdminAction } from '@/lib/audit';
 import {
   validateEmail,
   validateName,
@@ -47,6 +48,24 @@ export async function POST(request: NextRequest) {
 
   // ── LOGOUT ──
   if (action === 'logout') {
+    const sessionCookie = request.cookies.get('pc_session')?.value;
+    if (sessionCookie) {
+      try {
+        const session = JSON.parse(Buffer.from(sessionCookie, 'base64').toString());
+        if (session?.role === 'admin') {
+          await logAdminAction(request, {
+            actor: session,
+            action: 'logout',
+            entity: 'session',
+            entityId: session.id,
+            description: 'Cerró sesión en el panel de administración.',
+          });
+        }
+      } catch {
+        // Cookie de sesión inválida: no hay nada que auditar.
+      }
+    }
+
     const response = NextResponse.json({ success: true });
     response.cookies.delete('pc_session');
     return response;
@@ -82,10 +101,29 @@ export async function POST(request: NextRequest) {
     const { verifyPassword } = await import('@/lib/auth-utils');
     const valid = await verifyPassword(password, user.password);
     if (!valid) {
+      if (user.role === 'admin') {
+        await logAdminAction(request, {
+          actor: { id: user.id, name: user.name, email: user.email },
+          action: 'login_failed',
+          entity: 'session',
+          entityId: user.id,
+          description: `Intento fallido de inicio de sesión para ${user.email}.`,
+        });
+      }
       return NextResponse.json(
         { success: false, error: 'Credenciales incorrectas.' },
         { status: 401 }
       );
+    }
+
+    if (user.role === 'admin') {
+      await logAdminAction(request, {
+        actor: { id: user.id, name: user.name, email: user.email },
+        action: 'login',
+        entity: 'session',
+        entityId: user.id,
+        description: 'Inició sesión en el panel de administración.',
+      });
     }
 
     const sessionData = {
