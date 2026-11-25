@@ -32,10 +32,10 @@ export default function StatsSection() {
   }, []);
 
   const stats = [
-    { icon: '🦠', target: 1000000, suffix: '', label: 'Bacterias eliminadas por m²' },
-    { icon: '🏢', target: 70, suffix: '+', label: 'Empresas atendidas en Venezuela' },
-    { icon: '✅', target: 4, suffix: '', label: 'Certificaciones internacionales' },
-    { icon: '⭐', target: 10, suffix: '+', label: 'Años de experiencia' },
+    { icon: 'coronavirus', target: 1000000, suffix: '', label: 'Bacterias eliminadas por m²' },
+    { icon: 'apartment', target: 70, suffix: '+', label: 'Empresas atendidas en Venezuela' },
+    { icon: 'verified', target: 4, suffix: '', label: 'Certificaciones internacionales' },
+    { icon: 'workspace_premium', target: 10, suffix: '+', label: 'Años de experiencia' },
   ];
 
   return (
@@ -44,7 +44,7 @@ export default function StatsSection() {
         <div className="stats-grid">
           {stats.map((s, i) => (
             <div key={i} className={`stat-item reveal reveal-delay-${i}`}>
-              <div className="stat-icon">{s.icon}</div>
+              <div className="stat-icon"><span className="material-icons">{s.icon}</span></div>
               <div className="stat-number">
                 <span className="counter-stat" data-target={s.target}>0</span>{s.suffix}
               </div>

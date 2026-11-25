@@ -3,17 +3,17 @@ import Image from 'next/image';
 export default function AboutSection() {
   const features = [
     {
-      icon: '🎯',
+      icon: 'track_changes',
       title: 'Planificación y Orden',
       text: 'Cada servicio es planificado meticulosamente para garantizar resultados consistentes y sin interrupciones a tu operación.',
     },
     {
-      icon: '👥',
+      icon: 'groups',
       title: 'Personal Certificado',
       text: 'No es un empleado, es un servicio completo. Seleccionamos, capacitamos y supervisamos a cada miembro del equipo.',
     },
     {
-      icon: '🧪',
+      icon: 'science',
       title: 'Productos Certificados',
       text: 'Utilizamos exclusivamente insumos avalados por OMS y EPA que garantizan una desinfección efectiva y segura.',
     },
@@ -63,7 +63,7 @@ export default function AboutSection() {
             <div className="about-features">
               {features.map((f) => (
                 <div key={f.title} className="about-feature">
-                  <div className="about-feature-icon">{f.icon}</div>
+                  <div className="about-feature-icon"><span className="material-icons">{f.icon}</span></div>
                   <div>
                     <div className="about-feature-title">{f.title}</div>
                     <div className="about-feature-text">{f.text}</div>

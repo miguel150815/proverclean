@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -48,10 +49,14 @@ export default function AdminLoginPage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'var(--blue-deep)',
-      padding: '20px'
+      background: 'var(--bg-page)',
+      padding: '20px',
+      position: 'relative',
     }}>
-      <div className="modal-card" style={{ opacity: 1, visibility: 'visible', transform: 'none', position: 'relative' }}>
+      <div style={{ position: 'absolute', top: 20, right: 20 }}>
+        <ThemeToggle />
+      </div>
+      <div className="modal-card" style={{ opacity: 1, visibility: 'visible', transform: 'none', position: 'relative', boxShadow: 'var(--shadow-lg)' }}>
         <div className="modal-logo">
           <span style={{ position: 'relative', display: 'inline-block', width: 120, height: 48 }}>
             <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="120px" style={{ objectFit: 'contain' }} />

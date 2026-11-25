@@ -7,7 +7,7 @@ export default function CertificationsSection() {
   ];
 
   return (
-    <section id="certificaciones" className="section" style={{ background: 'var(--bg-section)', padding: '80px 0' }}>
+    <section id="certificaciones" className="section certs-section">
       <div className="container">
         <div className="section-header reveal">
           <div className="section-label">Avales</div>

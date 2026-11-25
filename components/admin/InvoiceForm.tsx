@@ -305,7 +305,7 @@ export default function InvoiceForm({
       {/* Client Info */}
       <div className="inv-section-title">
         Datos del Cliente
-        {linked && <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--blue)', marginLeft: 8 }}>sincronizados desde la solicitud</span>}
+        {linked && <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--blue-light)', marginLeft: 8 }}>sincronizados desde la solicitud</span>}
       </div>
       <div className="form-grid">
         <div className="form-group">

@@ -38,6 +38,9 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
     }
 
     function draw() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const rgb = isDark ? '74,115,232' : '108,179,63';
+      const lineAlpha = isDark ? 0.08 : 0.14;
       ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
       particles.forEach((p) => {
         p.x += p.vx;
@@ -46,7 +49,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
         if (p.y < 0 || p.y > canvas!.height) p.vy *= -1;
         ctx!.beginPath();
         ctx!.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx!.fillStyle = `rgba(74,115,232,${p.alpha})`;
+        ctx!.fillStyle = `rgba(${rgb},${p.alpha})`;
         ctx!.fill();
       });
       // Connect nearby particles
@@ -55,7 +58,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
           const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
           if (dist < 120) {
             ctx!.beginPath();
-            ctx!.strokeStyle = `rgba(74,115,232,${0.08 * (1 - dist / 120)})`;
+            ctx!.strokeStyle = `rgba(${rgb},${lineAlpha * (1 - dist / 120)})`;
             ctx!.lineWidth = 0.8;
             ctx!.moveTo(particles[i].x, particles[i].y);
             ctx!.lineTo(particles[j].x, particles[j].y);
@@ -102,7 +105,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
               Espacios <span>Impecables</span>,<br />Ambientes Seguros
             </h1>
             <p className="hero-desc">
-              Hasta <strong style={{ color: '#8DC43F' }}>1.000.000 de bacterias</strong> se alojan en cada metro
+              Hasta <strong style={{ color: 'var(--green)' }}>1.000.000 de bacterias</strong> se alojan en cada metro
               cuadrado de espacios que no se desinfectan. ProverClean transforma tu entorno con personal
               certificado y productos avalados por la OMS y EPA.
             </p>

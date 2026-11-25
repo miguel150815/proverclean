@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 import type { User } from '@/lib/types';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -143,6 +144,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {navItems.find((n) => n.href === pathname)?.label ?? 'Admin'}
           </h1>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <ThemeToggle />
             <button className="hamburger" style={{ display: 'flex' }} onClick={() => setSidebarOpen(!sidebarOpen)}>
               <span /><span /><span />
             </button>

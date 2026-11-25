@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Service, ServiceRequest, Invoice, User } from '@/lib/types';
 import { STATUS_LABELS, STATUS_COLORS } from '@/lib/types';
 import InvoiceDownloadButton from '@/components/client/InvoiceDownloadButton';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 import { sanitizePhoneInput, validateVenezuelanPhone } from '@/lib/validation';
 
 const ICON_MAP: Record<string, string> = {
@@ -282,7 +283,7 @@ export default function ClientPanelPage() {
             <div className="section-label">Cliente</div>
             <h2 style={{ marginBottom: 4 }}>{title}</h2>
             <p style={{ color: 'var(--text-sub)', marginBottom: 16 }}>{me?.email}</p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
               <button className="btn btn-primary btn-sm" onClick={() => openModal()}>
                 <span className="material-icons" style={{ fontSize: '1rem' }}>add_circle</span>
                 Nueva Solicitud
@@ -293,6 +294,7 @@ export default function ClientPanelPage() {
               <button className="btn btn-outline btn-sm" onClick={logout}>
                 Cerrar sesión
               </button>
+              <ThemeToggle />
             </div>
           </div>
 
@@ -430,9 +432,9 @@ export default function ClientPanelPage() {
                             borderRadius: 999,
                             fontSize: '0.78rem',
                             fontWeight: 700,
-                            background: 'rgba(251,191,36,0.12)',
-                            color: '#fbbf24',
-                            border: '1px solid rgba(251,191,36,0.35)',
+                            background: 'rgba(245,158,11,0.14)',
+                            color: '#d97706',
+                            border: '1px solid rgba(245,158,11,0.35)',
                             whiteSpace: 'nowrap',
                           }}>
                             <span className="material-icons" style={{ fontSize: '0.95rem' }}>hourglass_top</span>

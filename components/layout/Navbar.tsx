@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { User } from '@/lib/types';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 
 interface NavbarProps {
   onOpenLogin: () => void;
@@ -14,17 +15,9 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [me, setMe] = useState<User | null>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem('pc-theme') as 'dark' | 'light' | null;
-    if (stored) {
-      setTimeout(() => {
-        setTheme(stored);
-        document.documentElement.setAttribute('data-theme', stored);
-      }, 0);
-    }
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
@@ -45,13 +38,6 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
       cancelled = true;
     };
   }, []);
-
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('pc-theme', next);
-  }
 
   const links = [
     { href: '/#servicios', label: 'Servicios' },
@@ -85,9 +71,7 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
               ))}
             </ul>
             <div className="nav-actions">
-              <button className="theme-toggle" onClick={toggleTheme} title="Cambiar tema">
-                {theme === 'dark' ? '🌙' : '☀️'}
-              </button>
+              <ThemeToggle />
               {me ? (
                 <button
                   className="btn btn-outline btn-sm"

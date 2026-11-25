@@ -268,7 +268,7 @@ export default function ServicesAdminPage() {
                           setImageFile(null);
                         }}
                         style={{
-                          background: active ? 'rgba(108,179,63,0.10)' : 'rgba(255,255,255,0.04)',
+                          background: active ? 'rgba(108,179,63,0.10)' : 'var(--bg-input)',
                           border: active ? '1px solid rgba(108,179,63,0.5)' : '1px solid var(--border)',
                           borderRadius: 12,
                           padding: 10,
