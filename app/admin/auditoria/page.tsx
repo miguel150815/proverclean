@@ -113,28 +113,28 @@ export default function AuditPage() {
 
       <div className="audit-stats">
         <div className="audit-stat">
-          <div className="audit-stat-icon blue">📋</div>
+          <div className="audit-stat-icon blue"><span className="material-icons">assignment</span></div>
           <div>
             <div className="audit-stat-num">{loading ? '...' : total}</div>
             <div className="audit-stat-label">Eventos registrados</div>
           </div>
         </div>
         <div className="audit-stat">
-          <div className="audit-stat-icon green">📅</div>
+          <div className="audit-stat-icon green"><span className="material-icons">calendar_month</span></div>
           <div>
             <div className="audit-stat-num">{loading ? '...' : today}</div>
             <div className="audit-stat-label">Eventos hoy</div>
           </div>
         </div>
         <div className="audit-stat">
-          <div className="audit-stat-icon purple">👥</div>
+          <div className="audit-stat-icon purple"><span className="material-icons">groups</span></div>
           <div>
             <div className="audit-stat-num">{loading ? '...' : uniqueAdmins}</div>
             <div className="audit-stat-label">Admins en esta vista</div>
           </div>
         </div>
         <div className="audit-stat">
-          <div className="audit-stat-icon orange">🛡️</div>
+          <div className="audit-stat-icon orange"><span className="material-icons">admin_panel_settings</span></div>
           <div>
             <div className="audit-stat-num" style={{ fontSize: '1rem', paddingTop: 6 }}>
               {loading ? '...' : logs[0] ? formatDate(logs[0].created_at) : 'Sin actividad'}
@@ -146,7 +146,7 @@ export default function AuditPage() {
 
       {setupRequired ? (
         <div className="audit-setup">
-          <div style={{ fontSize: '1.4rem' }}>🛠️</div>
+          <div style={{ color: '#f59e0b', display: 'flex' }}><span className="material-icons">build</span></div>
           <div>
             <strong>Falta habilitar la auditoría en Supabase</strong>
             <p>
@@ -166,7 +166,7 @@ export default function AuditPage() {
             <input
               type="text"
               className="table-search"
-              placeholder="🔍 Buscar administrador o detalle..."
+              placeholder="Buscar administrador o detalle..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -285,7 +285,7 @@ export default function AuditPage() {
             aria-label="Detalle del evento de auditoría"
           >
             <button className="modal-close" onClick={() => setSelected(null)} aria-label="Cerrar">
-              ✕
+              <span className="material-icons" style={{ fontSize: '1.1rem' }}>close</span>
             </button>
             <div className="form-modal-title">Detalle del evento</div>
 

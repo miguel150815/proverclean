@@ -98,10 +98,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside id="sidebar" className={sidebarOpen ? 'open' : ''}>
         <div className="sidebar-header">
           <div className="sidebar-logo">
-            <span style={{ position: 'relative', display: 'inline-block', width: 100, height: 36 }}>
-              <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="100px" style={{ objectFit: 'contain' }} />
+            <span style={{ position: 'relative', display: 'inline-block', width: 120, height: 40 }}>
+              <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="120px" style={{ objectFit: 'contain' }} />
             </span>
-            <span className="sidebar-logo-text">Prover<span>Clean</span></span>
           </div>
         </div>
         <div className="sidebar-user">
@@ -145,7 +144,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </h1>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <ThemeToggle />
-            <button className="hamburger" style={{ display: 'flex' }} onClick={() => setSidebarOpen(!sidebarOpen)}>
+            <button className="hamburger" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Abrir menú">
               <span /><span /><span />
             </button>
           </div>

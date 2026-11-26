@@ -44,7 +44,7 @@ export default function ThemeToggle() {
       title={label}
       aria-label={label}
     >
-      {theme === 'light' ? '🌙' : '☀️'}
+      <span className="material-icons">{theme === 'light' ? 'dark_mode' : 'light_mode'}</span>
     </button>
   );
 }

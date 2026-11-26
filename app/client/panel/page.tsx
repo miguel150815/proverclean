@@ -9,11 +9,11 @@ import ThemeToggle from '@/components/layout/ThemeToggle';
 import { sanitizePhoneInput, validateVenezuelanPhone } from '@/lib/validation';
 
 const ICON_MAP: Record<string, string> = {
-  sanitizer: '🧴',
-  people: '👥',
-  inventory: '📦',
-  air: '💨',
-  cleaning_services: '🧹',
+  sanitizer: 'sanitizer',
+  people: 'groups',
+  inventory: 'inventory_2',
+  air: 'air',
+  cleaning_services: 'cleaning_services',
 };
 
 export default function ClientPanelPage() {
@@ -240,7 +240,7 @@ export default function ClientPanelPage() {
       const json = await res.json();
       if (json.success) {
         setFormAlertType('success');
-        setFormAlert('✅ Solicitud enviada correctamente.');
+        setFormAlert('Solicitud enviada correctamente.');
         setTimeout(() => {
           closeModal();
           loadRequests();
@@ -325,7 +325,7 @@ export default function ClientPanelPage() {
                 {services.map((svc) => (
                   <div key={svc.id} className="service-card" style={{ padding: '18px 16px', cursor: 'pointer' }}>
                     <div className="service-icon" style={{ fontSize: '2rem', marginBottom: 8 }}>
-                      {ICON_MAP[svc.icon ?? ''] ?? '🧹'}
+                      <span className="material-icons">{ICON_MAP[svc.icon ?? ''] ?? 'cleaning_services'}</span>
                     </div>
                     <h4 style={{ fontWeight: 700, marginBottom: 4, fontSize: '0.95rem' }}>{svc.name}</h4>
                     <p style={{ color: 'var(--text-sub)', fontSize: '0.82rem', marginBottom: 10 }}>
@@ -360,7 +360,9 @@ export default function ClientPanelPage() {
               <div style={{ color: 'var(--text-sub)' }}>Cargando solicitudes…</div>
             ) : requests.length === 0 ? (
               <div style={{ color: 'var(--text-sub)', textAlign: 'center', padding: '28px 0' }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>📋</div>
+                <div style={{ marginBottom: 8 }}>
+                  <span className="material-icons" style={{ fontSize: '2.5rem', color: 'var(--green)' }}>assignment</span>
+                </div>
                 <p>Aún no tienes solicitudes. ¡Solicita tu primer servicio!</p>
               </div>
             ) : (
@@ -373,12 +375,16 @@ export default function ClientPanelPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                         <div>
                           <div style={{ fontWeight: 700, marginBottom: 4 }}>{r.service_name || 'Sin especificar'}</div>
-                          <div style={{ color: 'var(--text-sub)', fontSize: '0.85rem' }}>
-                            📅 {r.preferred_date}
-                            {r.preferred_time ? ` · ⏰ ${r.preferred_time}` : ''}
+                          <div style={{ color: 'var(--text-sub)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span className="material-icons" style={{ fontSize: '1rem' }}>calendar_month</span>
+                            {r.preferred_date}
+                            {r.preferred_time ? ` · ${r.preferred_time}` : ''}
                           </div>
                           {r.address && (
-                            <div style={{ color: 'var(--text-sub)', fontSize: '0.85rem' }}>📍 {r.address}</div>
+                            <div style={{ color: 'var(--text-sub)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <span className="material-icons" style={{ fontSize: '1rem' }}>place</span>
+                              {r.address}
+                            </div>
                           )}
                         </div>
                         <span style={{
@@ -478,8 +484,10 @@ export default function ClientPanelPage() {
               </h3>
               <button
                 onClick={closeModal}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.5rem', color: 'var(--text-sub)', lineHeight: 1 }}
-              >✕</button>
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-sub)', lineHeight: 1, display: 'flex' }}
+              >
+                <span className="material-icons">close</span>
+              </button>
             </div>
 
             {formAlert && (
@@ -573,7 +581,7 @@ export default function ClientPanelPage() {
                   Cancelar
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={submitting} style={{ flex: 2 }}>
-                  {submitting ? 'Enviando…' : '✅ Enviar Solicitud'}
+                  {submitting ? 'Enviando…' : 'Enviar Solicitud'}
                 </button>
               </div>
             </form>

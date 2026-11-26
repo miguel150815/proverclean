@@ -127,7 +127,7 @@ export default function ServicesAdminPage() {
             <input 
               type="text" 
               className="table-search" 
-              placeholder="🔍 Buscar..." 
+              placeholder="Buscar..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -168,7 +168,8 @@ export default function ServicesAdminPage() {
                     <td>{svc.price_range}</td>
                     <td>
                       <span className={svc.is_active ? 'tbl-active' : 'tbl-inactive'}>
-                        {svc.is_active ? '✅ Activo' : '❌ Inactivo'}
+                        <span className="material-icons" style={{ fontSize: '1rem' }}>{svc.is_active ? 'check_circle' : 'cancel'}</span>
+                        {svc.is_active ? 'Activo' : 'Inactivo'}
                       </span>
                     </td>
                     <td>
@@ -301,8 +302,8 @@ export default function ServicesAdminPage() {
                   value={editingSvc?.is_active ? '1' : '0'}
                   onChange={(e) => setEditingSvc({...editingSvc!, is_active: e.target.value === '1'})}
                 >
-                  <option value="1">✅ Activo</option>
-                  <option value="0">❌ Inactivo</option>
+                  <option value="1">Activo</option>
+                  <option value="0">Inactivo</option>
                 </select>
               </div>
             </div>

@@ -124,7 +124,7 @@ export default function RequestsAdminPage() {
             <input 
               type="text" 
               className="table-search" 
-              placeholder="🔍 Buscar cliente, email..." 
+              placeholder="Buscar cliente, email..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{ width: '250px' }}
@@ -204,8 +204,9 @@ export default function RequestsAdminPage() {
                           Generar Factura
                         </button>
                       ) : invoicedRequestIds.has(req.id) ? (
-                        <span style={{ fontSize: '0.78rem', color: 'var(--green)', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                          🧾 Facturada
+                        <span style={{ fontSize: '0.78rem', color: 'var(--green)', fontWeight: 600, whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <span className="material-icons" style={{ fontSize: '1rem' }}>receipt_long</span>
+                          Facturada
                         </span>
                       ) : (
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>—</span>

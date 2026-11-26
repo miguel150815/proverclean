@@ -292,7 +292,7 @@ export default function InvoiceForm({
         </select>
         {linked && (
           <div style={{ fontSize: '0.74rem', color: 'var(--blue-light)', fontWeight: 600, marginTop: 6 }}>
-            ✅ Datos sincronizados desde la solicitud #{linkedReqId} — ingresa solo el precio.
+            Datos sincronizados desde la solicitud #{linkedReqId} — ingresa solo el precio.
           </div>
         )}
         {!linked && pendingReqs.length === 0 && (
@@ -481,7 +481,7 @@ export default function InvoiceForm({
 
       <div className="action-btns" style={{ marginTop: 20 }}>
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Generando...' : linked ? '✅ Generar Factura' : '✅ Guardar Factura'}
+          {saving ? 'Generando...' : linked ? 'Generar Factura' : 'Guardar Factura'}
         </button>
         {onCancel && (
           <button type="button" className="btn btn-outline" onClick={onCancel} disabled={saving}>

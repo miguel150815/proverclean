@@ -84,7 +84,7 @@ export default function ContactSection() {
       const json = await res.json();
       if (json.success) {
         setAlertType('success');
-        setAlertMsg('✅ Mensaje enviado. Nos comunicaremos contigo pronto.');
+        setAlertMsg('Mensaje enviado. Nos comunicaremos contigo pronto.');
         formRef.current?.reset();
       } else {
         setAlertType('error');
@@ -99,11 +99,11 @@ export default function ContactSection() {
   }
 
   const contacts = [
-    { icon: '📞', label: 'Teléfonos', value: '0424-449-0854 | 0241-868-7711' },
-    { icon: '💬', label: 'WhatsApp', value: '+58 414-497-6027' },
-    { icon: '📧', label: 'Correo', value: 'ventas@proverclean.com' },
-    { icon: '🕐', label: 'Horario de Atención', value: 'Lunes a Viernes: 8:00 AM – 6:00 PM' },
-    { icon: '📍', label: 'Ubicación', value: 'Oficinas en Caracas y Valencia, Venezuela' },
+    { icon: 'call', label: 'Teléfonos', value: '0424-449-0854 | 0241-868-7711' },
+    { icon: 'chat', label: 'WhatsApp', value: '+58 414-497-6027' },
+    { icon: 'mail', label: 'Correo', value: 'ventas@proverclean.com' },
+    { icon: 'schedule', label: 'Horario de Atención', value: 'Lunes a Viernes: 8:00 AM – 6:00 PM' },
+    { icon: 'place', label: 'Ubicación', value: 'Oficinas en Caracas y Valencia, Venezuela' },
   ];
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -123,7 +123,7 @@ export default function ContactSection() {
             <p>Nuestro equipo está listo para atenderte y brindarte la solución de limpieza que necesitas.</p>
             {contacts.map((c) => (
               <div key={c.label} className="contact-item">
-                <div className="contact-item-icon">{c.icon}</div>
+                <div className="contact-item-icon"><span className="material-icons">{c.icon}</span></div>
                 <div>
                   <div className="contact-item-label">{c.label}</div>
                   <div className="contact-item-value">{c.value}</div>

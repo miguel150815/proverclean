@@ -60,7 +60,7 @@ export default function ExchangeRatePanel() {
   return (
     <div className="er-card">
       <div className="er-header">
-        <div className="er-icon">💱</div>
+        <div className="er-icon"><span className="material-icons">currency_exchange</span></div>
         <div>
           <h3 className="er-title">Tasa de Cambio BCV</h3>
           <p className="er-sub">Dólar oficial BCV en Bolívares (Bs.)</p>

@@ -1,9 +1,9 @@
 export default function CertificationsSection() {
   const certs = [
-    { badge: '🌍', name: 'OMS', full: 'Organización Mundial de la Salud' },
-    { badge: '🌿', name: 'EPA', full: 'Environmental Protection Agency' },
-    { badge: '🏥', name: 'INSALUD', full: 'Instituto Nacional de Salud' },
-    { badge: '🎓', name: 'UC', full: 'Universidad de Carabobo' },
+    { badge: 'public', name: 'OMS', full: 'Organización Mundial de la Salud' },
+    { badge: 'eco', name: 'EPA', full: 'Environmental Protection Agency' },
+    { badge: 'local_hospital', name: 'INSALUD', full: 'Instituto Nacional de Salud' },
+    { badge: 'school', name: 'UC', full: 'Universidad de Carabobo' },
   ];
 
   return (
@@ -17,7 +17,7 @@ export default function CertificationsSection() {
         <div className="certs-grid">
           {certs.map((c, i) => (
             <div key={c.name} className={`cert-card reveal${i > 0 ? ` reveal-delay-${i}` : ''}`}>
-              <div className="cert-badge">{c.badge}</div>
+              <div className="cert-badge"><span className="material-icons">{c.badge}</span></div>
               <div className="cert-name">{c.name}</div>
               <div className="cert-full">{c.full}</div>
             </div>

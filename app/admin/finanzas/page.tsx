@@ -206,7 +206,7 @@ export default function FinanzasPage() {
           <input
             type="text"
             className="table-search"
-            placeholder="🔍 Buscar servicio, cliente, dirección..."
+            placeholder="Buscar servicio, cliente, dirección..."
             value={pendingSearch}
             onChange={(e) => setPendingSearch(e.target.value)}
             style={{ minWidth: 260 }}
@@ -281,14 +281,14 @@ export default function FinanzasPage() {
       {/* Summary Cards */}
       <div className="dash-grid" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginBottom: 24 }}>
         <div className="dash-card">
-          <div className="dash-card-icon blue">🧾</div>
+          <div className="dash-card-icon blue"><span className="material-icons">receipt_long</span></div>
           <div>
             <div className="dash-card-num">{loading ? '...' : invoices.length}</div>
             <div className="dash-card-label">Facturas emitidas</div>
           </div>
         </div>
         <div className="dash-card">
-          <div className="dash-card-icon green">💵</div>
+          <div className="dash-card-icon green"><span className="material-icons">payments</span></div>
           <div>
             <div className="dash-card-num">
               {loading ? '...' : `$${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
@@ -297,7 +297,7 @@ export default function FinanzasPage() {
           </div>
         </div>
         <div className="dash-card">
-          <div className="dash-card-icon orange">🇻🇪</div>
+          <div className="dash-card-icon orange"><span className="material-icons">currency_exchange</span></div>
           <div>
             <div className="dash-card-num" style={{ fontSize: '1.3rem' }}>
               {loading ? '...' : `Bs. ${totalBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })}`}

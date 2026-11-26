@@ -104,28 +104,28 @@ export default function DashboardPage() {
       {/* Row 1 — Service & Request KPIs */}
       <div className="dash-grid">
         <div className="dash-card">
-          <div className="dash-card-icon blue">🧹</div>
+          <div className="dash-card-icon blue"><span className="material-icons">cleaning_services</span></div>
           <div>
             <div className="dash-card-num">{n(stats.totalServices)}</div>
             <div className="dash-card-label">Servicios totales</div>
           </div>
         </div>
         <div className="dash-card">
-          <div className="dash-card-icon green">✅</div>
+          <div className="dash-card-icon green"><span className="material-icons">task_alt</span></div>
           <div>
             <div className="dash-card-num">{n(stats.activeServices)}</div>
             <div className="dash-card-label">Servicios activos</div>
           </div>
         </div>
         <div className="dash-card">
-          <div className="dash-card-icon orange">📋</div>
+          <div className="dash-card-icon orange"><span className="material-icons">assignment</span></div>
           <div>
             <div className="dash-card-num">{n(stats.totalReqs)}</div>
             <div className="dash-card-label">Solicitudes totales</div>
           </div>
         </div>
         <div className="dash-card">
-          <div className="dash-card-icon purple">⏳</div>
+          <div className="dash-card-icon purple"><span className="material-icons">hourglass_top</span></div>
           <div>
             <div className="dash-card-num">{n(stats.pendingReqs)}</div>
             <div className="dash-card-label">Pendientes</div>
@@ -136,7 +136,7 @@ export default function DashboardPage() {
       {/* Row 2 — User & Financial KPIs */}
       <div className="dash-grid" style={{ marginTop: 0 }}>
         <div className="dash-card">
-          <div className="dash-card-icon" style={{ background: 'linear-gradient(135deg,#0891b2,#06b6d4)' }}>👥</div>
+          <div className="dash-card-icon" style={{ background: 'linear-gradient(135deg,#0891b2,#06b6d4)' }}><span className="material-icons">groups</span></div>
           <div>
             <div className="dash-card-num">
               {analyticsLoading ? '...' : (analytics?.users.total ?? 0)}
@@ -150,7 +150,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="dash-card">
-          <div className="dash-card-icon" style={{ background: 'linear-gradient(135deg,#059669,#10b981)' }}>💵</div>
+          <div className="dash-card-icon" style={{ background: 'linear-gradient(135deg,#059669,#10b981)' }}><span className="material-icons">payments</span></div>
           <div>
             <div className="dash-card-num" style={{ fontSize: '1.4rem' }}>
               {an ?? (analytics ? `$${analytics.sales.total_usd.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '$0.00')}
@@ -159,7 +159,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="dash-card" style={{ gridColumn: 'span 2' }}>
-          <div className="dash-card-icon" style={{ background: 'linear-gradient(135deg,#b45309,#f59e0b)' }}>🇻🇪</div>
+          <div className="dash-card-icon" style={{ background: 'linear-gradient(135deg,#b45309,#f59e0b)' }}><span className="material-icons">currency_exchange</span></div>
           <div>
             <div className="dash-card-num" style={{ fontSize: '1.3rem' }}>
               {an ?? (analytics

@@ -18,9 +18,9 @@ export default function Footer() {
               una década de experiencia.
             </p>
             <div className="footer-socials">
-              <a className="social-btn" href="https://wa.me/584144976027" target="_blank" rel="noreferrer" title="WhatsApp">💬</a>
-              <a className="social-btn" href="mailto:ventas@proverclean.com" title="Email">📧</a>
-              <a className="social-btn" href="tel:+584244490854" title="Teléfono">📞</a>
+              <a className="social-btn" href="https://wa.me/584144976027" target="_blank" rel="noreferrer" title="WhatsApp"><span className="material-icons">chat</span></a>
+              <a className="social-btn" href="mailto:ventas@proverclean.com" title="Email"><span className="material-icons">mail</span></a>
+              <a className="social-btn" href="tel:+584244490854" title="Teléfono"><span className="material-icons">call</span></a>
             </div>
           </div>
 
@@ -49,17 +49,17 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Contacto</h4>
             <ul>
-              <li><a href="tel:+584244490854">📞 0424-449-0854</a></li>
-              <li><a href="tel:+582418687711">📞 0241-868-7711</a></li>
-              <li><a href="mailto:ventas@proverclean.com">📧 ventas@proverclean.com</a></li>
-              <li><a href="#">📍 Carabobo, Distrito capital, Venezuela</a></li>
+              <li><a href="tel:+584244490854" className="footer-contact-item"><span className="material-icons">call</span>0424-449-0854</a></li>
+              <li><a href="tel:+582418687711" className="footer-contact-item"><span className="material-icons">call</span>0241-868-7711</a></li>
+              <li><a href="mailto:ventas@proverclean.com" className="footer-contact-item"><span className="material-icons">mail</span>ventas@proverclean.com</a></li>
+              <li><a href="#" className="footer-contact-item"><span className="material-icons">place</span>Carabobo, Distrito capital, Venezuela</a></li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>© 2026 ProverClean. Todos los derechos reservados.</span>
-          <span>Diseñado para Carabobo, Distrito Capital, Venezuela 🇻🇪</span>
+          <span>Diseñado para Carabobo, Distrito Capital, Venezuela</span>
         </div>
       </div>
     </footer>

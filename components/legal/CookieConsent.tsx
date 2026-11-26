@@ -18,7 +18,7 @@ export default function CookieConsent() {
 
   return (
     <div className="cookie-banner" role="dialog" aria-live="polite" aria-label="Aviso de cookies">
-      <div className="cookie-banner-icon" aria-hidden="true">🍪</div>
+      <div className="cookie-banner-icon" aria-hidden="true"><span className="material-icons">cookie</span></div>
       <div className="cookie-banner-content">
         <strong>Tu privacidad importa</strong>
         <p>

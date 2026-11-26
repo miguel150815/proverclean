@@ -143,7 +143,7 @@ export default function HeroSection({ onSolicitar }: HeroSectionProps) {
             <div className="hero-img-frame">
               <Image src="/images/impecable.jpg" alt="ProverClean equipo profesional en Carabobo, Distrito Capital" fill sizes="(max-width: 960px) 100vw, 45vw" style={{ objectFit: 'cover' }} priority />
               <div className="hero-img-badge">
-                <div className="icon-wrap">🛡️</div>
+                <div className="icon-wrap"><span className="material-icons">health_and_safety</span></div>
                 <div>
                   <div className="hero-img-badge-title">Desinfección Garantizada</div>
                   <div className="hero-img-badge-text">Protocolos OMS · EPA · INSALUD</div>

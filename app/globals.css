@@ -236,7 +236,21 @@ select.is-invalid {
   color: #ef4444;
   line-height: 1.35;
 }
-.field-error::before { content: '⚠'; font-size: 0.8rem; }
+.field-error::before {
+  content: '!';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
 .field-hint {
   font-size: 0.74rem;
   color: var(--text-muted);
@@ -2246,4 +2260,116 @@ html:not([data-theme='dark']) .service-card-skeleton {
       0 22px 48px rgba(20,50,25,0.18),
       0 0 0 1px rgba(108,179,63,0.20);
   }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Iconografía profesional (Material Icons)
+   Sustituye los emojis por iconos del sistema ya cargado.
+══════════════════════════════════════════════════════════ */
+
+.stat-icon .material-icons,
+.why-icon .material-icons,
+.about-feature-icon .material-icons,
+.cert-badge .material-icons,
+.contact-item-icon .material-icons,
+.service-icon .material-icons,
+.icon-wrap .material-icons {
+  color: var(--green-dark);
+}
+.stat-icon .material-icons { font-size: 2rem; }
+.why-icon .material-icons { font-size: 2rem; }
+.about-feature-icon .material-icons { font-size: 1.5rem; }
+.cert-badge .material-icons { font-size: 2.4rem; }
+.contact-item-icon .material-icons { font-size: 1.25rem; }
+.service-icon .material-icons { font-size: 1.7rem; }
+.icon-wrap .material-icons { font-size: 1.6rem; }
+.social-btn .material-icons { font-size: 1.15rem; }
+.theme-toggle .material-icons { font-size: 1.25rem; }
+.input-toggle-pass .material-icons { color: var(--text-sub); }
+.cookie-banner-icon .material-icons { font-size: 1.5rem; color: var(--green-dark); }
+.er-icon .material-icons { font-size: 1.5rem; color: #fff; }
+.dash-card-icon .material-icons,
+.audit-stat-icon .material-icons { font-size: 1.5rem; color: #fff; }
+
+[data-theme='dark'] .stat-icon .material-icons,
+[data-theme='dark'] .why-icon .material-icons,
+[data-theme='dark'] .about-feature-icon .material-icons,
+[data-theme='dark'] .cert-badge .material-icons,
+[data-theme='dark'] .contact-item-icon .material-icons,
+[data-theme='dark'] .service-icon .material-icons,
+[data-theme='dark'] .icon-wrap .material-icons,
+[data-theme='dark'] .cookie-banner-icon .material-icons {
+  color: var(--green-light);
+}
+
+/* Enlaces de contacto del footer con icono alineado */
+.footer-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.footer-contact-item .material-icons {
+  font-size: 1rem;
+  color: var(--green-dark);
+}
+[data-theme='dark'] .footer-contact-item .material-icons { color: var(--green-light); }
+
+/* Badges de estado del admin */
+.tbl-active,
+.tbl-inactive {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tbl-active {
+  background: rgba(108,179,63,0.14);
+  color: var(--green-dark);
+}
+.tbl-inactive {
+  background: rgba(239,68,68,0.12);
+  color: #dc2626;
+}
+[data-theme='dark'] .tbl-active { color: var(--green-light); }
+[data-theme='dark'] .tbl-inactive { color: #f87171; }
+
+/* El menú hamburguesa del admin sólo aparece en móvil/tablet */
+@media (max-width: 900px) {
+  #admin-main .hamburger { display: flex; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Navbar (tema claro) — acciones superiores con negro fuerte
+   Botón de tema e "Iniciar Sesión" más visibles.
+══════════════════════════════════════════════════════════ */
+html:not([data-theme='dark']) .nav-actions .theme-toggle {
+  color: #0A1A0E;
+  border-color: rgba(10, 26, 14, 0.38);
+  background: rgba(255, 255, 255, 0.92);
+}
+html:not([data-theme='dark']) .nav-actions .theme-toggle:hover {
+  color: #0A1A0E;
+  border-color: rgba(47, 107, 26, 0.75);
+  background: rgba(108, 179, 63, 0.16);
+}
+html:not([data-theme='dark']) .nav-actions .theme-toggle .material-icons {
+  color: #0A1A0E;
+}
+html:not([data-theme='dark']) .nav-actions .btn-outline {
+  color: #0A1A0E;
+  border-color: rgba(10, 26, 14, 0.48);
+  background: rgba(255, 255, 255, 0.94);
+  font-weight: 700;
+}
+html:not([data-theme='dark']) .nav-actions .btn-outline:hover {
+  color: #0A1A0E;
+  border-color: rgba(47, 107, 26, 0.80);
+  background: rgba(108, 179, 63, 0.18);
+}
+html:not([data-theme='dark']) .nav-actions .btn-outline .material-icons {
+  color: #0A1A0E;
 }

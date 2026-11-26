@@ -152,7 +152,7 @@ export default function AdminsPage() {
             <input
               type="text"
               className="table-search"
-              placeholder="🔍 Buscar..."
+              placeholder="Buscar..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

@@ -5,11 +5,11 @@ import Image from 'next/image';
 import type { Service } from '@/lib/types';
 
 const ICON_MAP: Record<string, string> = {
-  sanitizer: '🧴',
-  people: '👥',
-  inventory: '📦',
-  air: '💨',
-  cleaning_services: '🧹',
+  sanitizer: 'sanitizer',
+  people: 'groups',
+  inventory: 'inventory_2',
+  air: 'air',
+  cleaning_services: 'cleaning_services',
 };
 
 interface ServicesSectionProps {
@@ -85,7 +85,7 @@ export default function ServicesSection({ onSolicitar }: ServicesSectionProps) {
                     </div>
                   ) : (
                     <div className="service-icon">
-                      {ICON_MAP[svc.icon ?? ''] ?? '🧹'}
+                      <span className="material-icons">{ICON_MAP[svc.icon ?? ''] ?? 'cleaning_services'}</span>
                     </div>
                   )}
                   <h3>{svc.name}</h3>

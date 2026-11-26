@@ -153,7 +153,9 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
   return (
     <div className={`modal-overlay ${open ? 'open' : ''}`} id="authModal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal-card">
-        <button className="modal-close" id="modalClose" onClick={onClose}>✕</button>
+        <button className="modal-close" id="modalClose" onClick={onClose}>
+          <span className="material-icons" style={{ fontSize: '1.1rem' }}>close</span>
+        </button>
         <div className="modal-logo" style={{ display: 'flex', justifyContent: 'center' }}>
           <span style={{ position: 'relative', display: 'inline-block', width: 120, height: 48 }}>
             <Image src="/images/LOGO.png" alt="ProverClean" fill sizes="120px" style={{ objectFit: 'contain' }} />
@@ -175,7 +177,9 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
             <label className="form-label">Contraseña</label>
             <div className="input-group">
               <input id="loginPass" className="form-control" type={showPass ? 'text' : 'password'} placeholder="••••••••" required />
-              <span className="input-toggle-pass" onClick={() => setShowPass(!showPass)}>👁</span>
+              <span className="input-toggle-pass" onClick={() => setShowPass(!showPass)}>
+                <span className="material-icons" style={{ fontSize: '1.15rem' }}>{showPass ? 'visibility_off' : 'visibility'}</span>
+              </span>
             </div>
           </div>
           <button className="btn btn-primary w-full mt-4" type="submit" disabled={loading}>
@@ -266,7 +270,9 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
                 onBlur={() => validateRegField('password', reg.password)}
                 required
               />
-              <span className="input-toggle-pass" onClick={() => setShowRegPass(!showRegPass)}>👁</span>
+              <span className="input-toggle-pass" onClick={() => setShowRegPass(!showRegPass)}>
+                <span className="material-icons" style={{ fontSize: '1.15rem' }}>{showRegPass ? 'visibility_off' : 'visibility'}</span>
+              </span>
             </div>
             {regErrors.password && <span className="field-error">{regErrors.password}</span>}
           </div>

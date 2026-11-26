@@ -99,7 +99,9 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
 
       {/* Mobile menu */}
       <div className={`mobile-menu ${mobileOpen ? 'open' : ''}`} id="mobileMenu">
-        <button className="mobile-menu-close" onClick={() => setMobileOpen(false)}>✕</button>
+        <button className="mobile-menu-close" onClick={() => setMobileOpen(false)}>
+          <span className="material-icons">close</span>
+        </button>
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="mobile-link" onClick={() => setMobileOpen(false)}>
             {l.label}

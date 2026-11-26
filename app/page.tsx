@@ -58,7 +58,7 @@ export default function Home() {
 
       {/* WhatsApp float */}
       <a id="whatsapp-float" href="https://wa.me/584144976027" target="_blank" rel="noreferrer" title="Escríbenos por WhatsApp">
-        <span style={{ fontSize: '1.6rem' }}>☎</span>
+        <span className="material-icons" style={{ fontSize: '1.7rem' }}>chat</span>
       </a>
 
       <Navbar onOpenLogin={() => setAuthOpen(true)} />
